@@ -9,5 +9,6 @@ function sendOrderToWhatsApp(order, txRef = "") {
     ref ? `• Réf. SMS : ${ref}` : "",
     order.affiliateCode ? `• Code Affilié : ${order.affiliateCode}` : ""
   ].filter(Boolean).join("\n");
-  window.open(`https://wa.me{GAC_PAYMENT.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  const url = "https://whatsapp.com" + encodeURIComponent(msg);
+  window.open(url, "_blank");
 }
