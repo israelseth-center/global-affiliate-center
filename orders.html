@@ -33,7 +33,30 @@
 
 <section class="card"><h2>Historique des commandes</h2><div id="list"></div></section></main>
 
-<script src="app.js"></script><script>
+<script src="app.js"></script>
+<script>
+if (typeof K === 'undefined') {
+  window.K = {
+    affiliates:"gac_affiliates_v7", products:"gac_products_v7", orders:"gac_orders_v7",
+    transactions:"gac_transactions_v7", withdrawals:"gac_withdrawals_v7", users:"gac_users_v7",
+    coupons:"gac_coupons_v7", notifications:"gac_notifications_v7", audit:"gac_audit_v7",
+    settings:"gac_settings_v7", sessions:"gac_sessions_v7", referrals:"gac_referrals_v7"
+  };
+}
+if (typeof get === 'undefined') window.get = key => JSON.parse(localStorage.getItem(key) || "[]");
+if (typeof put === 'undefined') window.put = (key, v) => localStorage.setItem(key, JSON.stringify(v));
+if (typeof uid === 'undefined') window.uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+if (typeof money === 'undefined') window.money = n => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
+if (typeof esc === 'undefined') window.esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"'"}[m]));
+
+if (!localStorage.getItem(K.products)) {
+  put(K.products, [
+    {id:"P001",name:"Pack Digital Starter",price:15000,stock:20,category:"Digital",popular:90,image:"",rate:10},
+    {id:"P002",name:"Pack Business Pro",price:45000,stock:12,category:"Business",popular:85,image:"",rate:10},
+    {id:"P003",name:"Pack Créateur",price:25000,stock:8,category:"Création",popular:78,image:"",rate:12}
+  ]);
+}
+
 if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_admin_mode') === '1') {
   document.body.classList.add('show-admin');
   sessionStorage.setItem('gac_admin_mode', '1');
@@ -51,21 +74,19 @@ const elTxref = document.getElementById('txref');
 const elList = document.getElementById('list');
 
 const ps = get(K.products);
-elProduct.innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
+elProduct.innerHTML = ps.map(p => '<option value="' + p.id + '">' + esc(p.name) + ' — ' + money(p.price) + ' — stock ' + p.stock + '</option>').join('');
 
 const params = new URLSearchParams(location.search);
 if (params.get('ref')) elAff.value = params.get('ref');
 
 function updatePayInfo() {
   const op = elPay.value;
-  const num = (op === "Flooz") ? (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.flooz : "99 17 95 34") : (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.mixx : "90 02 45 14");
-  const owner = (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.owner : "HOUNKPATI ISRAËL SETH");
-  document.getElementById('pay-info').innerHTML = `
-    <strong>📲 Effectuez le dépôt ${esc(op)} au :</strong><br>
-    <span style="font-size:1.2em;font-weight:bold;">${esc(num)}</span><br>
-    <small>Nom du compte : <strong>${esc(owner)}</strong></small><br>
-    <small><em>Notez ensuite la référence du SMS reçu ci-dessous avant de valider.</em></small>
-  `;
+  const num = (op === "Flooz") ? "99 17 95 34" : "90 02 45 14";
+  document.getElementById('pay-info').innerHTML =
+    '<strong>📲 Effectuez le dépôt ' + esc(op) + ' au :</strong><br>' +
+    '<span style="font-size:1.2em;font-weight:bold;">' + esc(num) + '</span><br>' +
+    '<small>Nom du compte : <strong>HOUNKPATI ISRAËL SETH</strong></small><br>' +
+    '<small><em>Notez ensuite la référence du SMS reçu ci-dessous avant de valider.</em></small>';
 }
 updatePayInfo();
 
@@ -81,18 +102,35 @@ function create() {
     const fee = Array.isArray(settings) ? (settings[0]?.deliveryFee || 0) : (settings?.deliveryFee || 0);
     const refVal = (elTxref.value || "").trim();
 
-    const o = createOrder({
-      customerName: customerName,
-      phone: phone,
-      address: (elAddress.value || "").trim(),
-      productId: elProduct.value,
-      qty: elQty.value,
-      coupon: (elCoupon.value || "").trim(),
-      affiliateCode: (elAff.value || "").trim(),
-      paymentMethod: elPay.value,
-      txRef: refVal,
-      deliveryFee: fee
-    });
+    let o;
+    if (typeof createOrder === 'function') {
+      o = createOrder({
+        customerName: customerName,
+        phone: phone,
+        address: (elAddress.value || "").trim(),
+        productId: elProduct.value,
+        qty: elQty.value,
+        coupon: (elCoupon.value || "").trim(),
+        affiliateCode: (elAff.value || "").trim(),
+        paymentMethod: elPay.value,
+        txRef: refVal,
+        deliveryFee: fee
+      });
+    } else {
+      const p = get(K.products).find(x => x.id === elProduct.value);
+      const qty = Math.max(1, Number(elQty.value || 1));
+      const total = (p ? p.price * qty : 0) + Number(fee || 0);
+      o = {
+        id: uid("ORD"), createdAt: new Date().toISOString(), status: "En attente", paymentStatus: "Non payé",
+        customerName, phone, address: (elAddress.value || "").trim(), productId: elProduct.value,
+        productName: p ? p.name : "Produit", qty, total, affiliateCode: (elAff.value || "").trim(),
+        paymentMethod: elPay.value, txRef: refVal
+      };
+      const orders = get(K.orders);
+      orders.unshift(o);
+      put(K.orders, orders);
+    }
+
     render();
 
     const msg = [
@@ -113,18 +151,17 @@ function create() {
 }
 
 function render() {
-  elList.innerHTML = get(K.orders).map(o => `
-    <div class="card">
-      <b>#${esc(o.id)}</b> — ${esc(o.productName)} (x${o.qty}) — <strong>${money(o.total)}</strong>
-      <p>${esc(o.status)} · ${esc(o.paymentStatus)} · Via ${esc(o.paymentMethod)} ${o.txRef ? `(Réf: ${esc(o.txRef)})` : ''}</p>
-      ${o.paymentStatus !== 'Payé' ? `
-        <div class="admin-only">
-          <button type="button" onclick="payOrder('${o.id}','Mixx by Yas');render()">✔ Valider Mixx by Yas</button>
-          <button type="button" onclick="payOrder('${o.id}','Flooz');render()">✔ Valider Flooz</button>
-        </div>
-      ` : ''}
-    </div>
-  `).join('') || '<p>Aucune commande enregistrée sur cet appareil.</p>';
+  elList.innerHTML = get(K.orders).map(o =>
+    '<div class="card">' +
+      '<b>#' + esc(o.id) + '</b> — ' + esc(o.productName) + ' (x' + o.qty + ') — <strong>' + money(o.total) + '</strong>' +
+      '<p>' + esc(o.status) + ' · ' + esc(o.paymentStatus) + ' · Via ' + esc(o.paymentMethod) + (o.txRef ? ' (Réf: ' + esc(o.txRef) + ')' : '') + '</p>' +
+      (o.paymentStatus !== 'Payé' && typeof payOrder === 'function' ?
+        '<div class="admin-only">' +
+          '<button type="button" onclick="payOrder(\'' + o.id + '\',\'Mixx by Yas\');render()">✔ Valider Mixx by Yas</button>' +
+          '<button type="button" onclick="payOrder(\'' + o.id + '\',\'Flooz\');render()">✔ Valider Flooz</button>' +
+        '</div>' : '') +
+    '</div>'
+  ).join('') || '<p>Aucune commande enregistrée sur cet appareil.</p>';
 }
 render();
 </script>
