@@ -9,9 +9,9 @@
 <p><a href="index.html">← Retour à l'accueil</a></p>
 <h1>🛒 Commander</h1>
 <section class="card">
-<label>Nom complet <input id="name" placeholder="Ex: Kossi Mensah"></label>
-<label>Téléphone <input id="phone" placeholder="Ex: 90 00 00 00"></label>
-<label>Adresse de livraison / Quartier <textarea id="address" placeholder="Ex: Lomé, Zanguéra (ou Digital)"></textarea></label>
+<label>Nom complet <input id="custName" placeholder="Ex: Kossi Mensah"></label>
+<label>Téléphone <input id="custPhone" placeholder="Ex: 90 00 00 00"></label>
+<label>Adresse de livraison / Quartier <textarea id="custAddress" placeholder="Ex: Lomé, Zanguéra (ou Digital)"></textarea></label>
 <label>Produit <select id="product"></select></label>
 <label>Quantité <input id="qty" type="number" min="1" value="1"></label>
 <label>Code promo <input id="coupon" placeholder="Optionnel"></label>
@@ -28,7 +28,7 @@
 
 <label>ID / Référence de transaction SMS <input id="txref" placeholder="Ex: PP261219.1605.A12345"></label>
 
-<button onclick="create()">✅ Valider et envoyer la preuve sur WhatsApp</button>
+<button type="button" onclick="create()">✅ Valider et envoyer la preuve sur WhatsApp</button>
 </section>
 
 <section class="card"><h2>Historique des commandes</h2><div id="list"></div></section></main>
@@ -39,16 +39,27 @@ if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_ad
   sessionStorage.setItem('gac_admin_mode', '1');
 }
 
+const elName = document.getElementById('custName');
+const elPhone = document.getElementById('custPhone');
+const elAddress = document.getElementById('custAddress');
+const elProduct = document.getElementById('product');
+const elQty = document.getElementById('qty');
+const elCoupon = document.getElementById('coupon');
+const elAff = document.getElementById('aff');
+const elPay = document.getElementById('pay');
+const elTxref = document.getElementById('txref');
+const elList = document.getElementById('list');
+
 const ps = get(K.products);
-product.innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
+elProduct.innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
 
 const params = new URLSearchParams(location.search);
-if (params.get('ref')) aff.value = params.get('ref');
+if (params.get('ref')) elAff.value = params.get('ref');
 
 function updatePayInfo() {
-  const op = pay.value;
-  const num = (op === "Flooz") ? (GAC_PAYMENT?.flooz || "99 17 95 34") : (GAC_PAYMENT?.mixx || "90 02 45 14");
-  const owner = GAC_PAYMENT?.owner || "HOUNKPATI ISRAËL SETH";
+  const op = elPay.value;
+  const num = (op === "Flooz") ? (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.flooz : "99 17 95 34") : (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.mixx : "90 02 45 14");
+  const owner = (typeof GAC_PAYMENT !== 'undefined' ? GAC_PAYMENT.owner : "HOUNKPATI ISRAËL SETH");
   document.getElementById('pay-info').innerHTML = `
     <strong>📲 Effectuez le dépôt ${esc(op)} au :</strong><br>
     <span style="font-size:1.2em;font-weight:bold;">${esc(num)}</span><br>
@@ -60,45 +71,55 @@ updatePayInfo();
 
 function create() {
   try {
-    if (!name.value.trim() || !phone.value.trim()) {
+    const customerName = (elName.value || "").trim();
+    const phone = (elPhone.value || "").trim();
+    if (!customerName || !phone) {
       alert("Veuillez renseigner votre nom et votre numéro de téléphone.");
       return;
     }
     const settings = get(K.settings);
-    const fee = Array.isArray(settings) ? (settings[0]?.deliveryFee || 0) : (settings.deliveryFee || 0);
+    const fee = Array.isArray(settings) ? (settings[0]?.deliveryFee || 0) : (settings?.deliveryFee || 0);
+    const refVal = (elTxref.value || "").trim();
+
     const o = createOrder({
-      customerName: name.value.trim(),
-      phone: phone.value.trim(),
-      address: address.value.trim(),
-      productId: product.value,
-      qty: qty.value,
-      coupon: coupon.value.trim(),
-      affiliateCode: aff.value.trim(),
-      paymentMethod: pay.value,
-      txRef: txref.value.trim(),
+      customerName: customerName,
+      phone: phone,
+      address: (elAddress.value || "").trim(),
+      productId: elProduct.value,
+      qty: elQty.value,
+      coupon: (elCoupon.value || "").trim(),
+      affiliateCode: (elAff.value || "").trim(),
+      paymentMethod: elPay.value,
+      txRef: refVal,
       deliveryFee: fee
     });
     render();
-    if (typeof sendOrderToWhatsApp === "function") {
-      sendOrderToWhatsApp(o, txref.value.trim());
-    } else {
-      const msg = `🛒 NOUVELLE COMMANDE GAC (${o.id})\n• Client : ${o.customerName} (${o.phone})\n• Produit : ${o.productName} (x${o.qty})\n• Total payé : ${money(o.total)}\n• Réseau : ${o.paymentMethod}\n• Réf. SMS : ${txref.value.trim()}`;
-      window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
-    }
+
+    const msg = [
+      `🛒 *NOUVELLE COMMANDE GAC* (${o.id})`,
+      `• Client : ${o.customerName} (${o.phone})`,
+      `• Produit : ${o.productName} (x${o.qty})`,
+      `• Total payé : ${money(o.total)}`,
+      `• Réseau : ${o.paymentMethod}`,
+      refVal ? `• Réf. SMS : ${refVal}` : "",
+      o.affiliateCode ? `• Code Affilié : ${o.affiliateCode}` : ""
+    ].filter(Boolean).join("\n");
+
+    window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
   } catch (e) {
     alert(e.message);
   }
 }
 
 function render() {
-  list.innerHTML = get(K.orders).map(o => `
+  elList.innerHTML = get(K.orders).map(o => `
     <div class="card">
       <b>#${esc(o.id)}</b> — ${esc(o.productName)} (x${o.qty}) — <strong>${money(o.total)}</strong>
       <p>${esc(o.status)} · ${esc(o.paymentStatus)} · Via ${esc(o.paymentMethod)} ${o.txRef ? `(Réf: ${esc(o.txRef)})` : ''}</p>
       ${o.paymentStatus !== 'Payé' ? `
         <div class="admin-only">
-          <button onclick="payOrder('${o.id}','Mixx by Yas');render()">✔ Valider Mixx by Yas</button>
-          <button onclick="payOrder('${o.id}','Flooz');render()">✔ Valider Flooz</button>
+          <button type="button" onclick="payOrder('${o.id}','Mixx by Yas');render()">✔ Valider Mixx by Yas</button>
+          <button type="button" onclick="payOrder('${o.id}','Flooz');render()">✔ Valider Flooz</button>
         </div>
       ` : ''}
     </div>
