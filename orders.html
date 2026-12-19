@@ -1,15 +1,110 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Commande</title><link rel="stylesheet" href="styles.css"></head>
-<body><main class="container"><h1>🛒 Commander</h1><section class="card">
-<label>Nom complet <input id="name"></label><label>Téléphone <input id="phone"></label><label>Adresse de livraison <textarea id="address"></textarea></label>
-<label>Produit <select id="product"></select></label><label>Quantité <input id="qty" type="number" min="1" value="1"></label>
-<label>Code promo <input id="coupon"></label><label>Code affilié <input id="aff" placeholder="GAC10001"></label>
-<label>Mode de paiement <select id="pay"><option>TMoney</option><option>Flooz</option></select></label>
-<button onclick="create()">Créer la commande</button></section><section class="card"><h2>Commandes</h2><div id="list"></div></section></main>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Commande</title><link rel="stylesheet" href="styles.css">
+<style>
+  .admin-only { display: none; }
+  body.show-admin .admin-only { display: inline-block; }
+  .pay-box { margin: 12px 0; padding: 12px; background: #f4f6f8; border-left: 4px solid #0d6efd; border-radius: 6px; color: #111; }
+</style>
+</head>
+<body><main class="container">
+<p><a href="index.html">← Retour à l'accueil</a></p>
+<h1>🛒 Commander</h1>
+<section class="card">
+<label>Nom complet <input id="name" placeholder="Ex: Kossi Mensah"></label>
+<label>Téléphone <input id="phone" placeholder="Ex: 90 00 00 00"></label>
+<label>Adresse de livraison / Quartier <textarea id="address" placeholder="Ex: Lomé, Zanguéra (ou Digital)"></textarea></label>
+<label>Produit <select id="product"></select></label>
+<label>Quantité <input id="qty" type="number" min="1" value="1"></label>
+<label>Code promo <input id="coupon" placeholder="Optionnel"></label>
+<label>Code affilié <input id="aff" placeholder="GAC10001"></label>
+
+<label>Mode de paiement Mobile Money 
+  <select id="pay" onchange="updatePayInfo()">
+    <option value="Mixx by Yas">Mixx by Yas (Yas Togo)</option>
+    <option value="Flooz">Flooz (Moov Africa)</option>
+  </select>
+</label>
+
+<div id="pay-info" class="pay-box"></div>
+
+<label>ID / Référence de transaction SMS <input id="txref" placeholder="Ex: PP261219.1605.A12345"></label>
+
+<button onclick="create()">✅ Valider et envoyer la preuve sur WhatsApp</button>
+</section>
+
+<section class="card"><h2>Historique des commandes</h2><div id="list"></div></section></main>
+
 <script src="app.js"></script><script>
-const ps=get(K.products); product.innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
-const params=new URLSearchParams(location.search); if(params.get('ref'))aff.value=params.get('ref');
-function create(){try{const o=createOrder({customerName:name.value,phone:phone.value,address:address.value,productId:product.value,qty:qty.value,coupon:coupon.value,affiliateCode:aff.value,paymentMethod:pay.value,deliveryFee:get(K.settings)[0].deliveryFee});render(); alert('Commande créée. Clique sur Payer pour confirmer le paiement.');}catch(e){alert(e.message)}}
-function render(){list.innerHTML=get(K.orders).map(o=>`<div class="card"><b>#${o.id}</b> — ${esc(o.productName)} — ${money(o.total)}<p>${esc(o.status)} · ${esc(o.paymentStatus)} · Livraison: ${esc(o.deliveryStatus)}</p>${o.paymentStatus!=='Payé'?`<button onclick="payOrder('${o.id}','TMoney');render()">Payer TMoney</button><button onclick="payOrder('${o.id}','Flooz');render()">Payer Flooz</button>`:''}</div>`).join('')||'<p>Aucune commande.</p>'}render();
+if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_admin_mode') === '1') {
+  document.body.classList.add('show-admin');
+  sessionStorage.setItem('gac_admin_mode', '1');
+}
+
+const ps = get(K.products);
+product.innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
+
+const params = new URLSearchParams(location.search);
+if (params.get('ref')) aff.value = params.get('ref');
+
+function updatePayInfo() {
+  const op = pay.value;
+  const num = (op === "Flooz") ? (GAC_PAYMENT?.flooz || "99 17 95 34") : (GAC_PAYMENT?.mixx || "90 02 45 14");
+  const owner = GAC_PAYMENT?.owner || "HOUNKPATI ISRAËL SETH";
+  document.getElementById('pay-info').innerHTML = `
+    <strong>📲 Effectuez le dépôt ${esc(op)} au :</strong><br>
+    <span style="font-size:1.2em;font-weight:bold;">${esc(num)}</span><br>
+    <small>Nom du compte : <strong>${esc(owner)}</strong></small><br>
+    <small><em>Notez ensuite la référence du SMS reçu ci-dessous avant de valider.</em></small>
+  `;
+}
+updatePayInfo();
+
+function create() {
+  try {
+    if (!name.value.trim() || !phone.value.trim()) {
+      alert("Veuillez renseigner votre nom et votre numéro de téléphone.");
+      return;
+    }
+    const settings = get(K.settings);
+    const fee = Array.isArray(settings) ? (settings[0]?.deliveryFee || 0) : (settings.deliveryFee || 0);
+    const o = createOrder({
+      customerName: name.value.trim(),
+      phone: phone.value.trim(),
+      address: address.value.trim(),
+      productId: product.value,
+      qty: qty.value,
+      coupon: coupon.value.trim(),
+      affiliateCode: aff.value.trim(),
+      paymentMethod: pay.value,
+      txRef: txref.value.trim(),
+      deliveryFee: fee
+    });
+    render();
+    if (typeof sendOrderToWhatsApp === "function") {
+      sendOrderToWhatsApp(o, txref.value.trim());
+    } else {
+      const msg = `Nouvelle commande GAC (${o.id}) - ${o.productName} - ${money(o.total)} via ${o.paymentMethod} - Réf: ${txref.value.trim()}`;
+      window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
+    }
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+function render() {
+  list.innerHTML = get(K.orders).map(o => `
+    <div class="card">
+      <b>#${esc(o.id)}</b> — ${esc(o.productName)} (x${o.qty}) — <strong>${money(o.total)}</strong>
+      <p>${esc(o.status)} · ${esc(o.paymentStatus)} · Via ${esc(o.paymentMethod)} ${o.txRef ? `(Réf: ${esc(o.txRef)})` : ''}</p>
+      ${o.paymentStatus !== 'Payé' ? `
+        <div class="admin-only">
+          <button onclick="payOrder('${o.id}','Mixx by Yas');render()">✔ Valider Mixx by Yas</button>
+          <button onclick="payOrder('${o.id}','Flooz');render()">✔ Valider Flooz</button>
+        </div>
+      ` : ''}
+    </div>
+  `).join('') || '<p>Aucune commande enregistrée sur cet appareil.</p>';
+}
+render();
 </script>
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
@@ -17,5 +112,4 @@ function render(){list.innerHTML=get(K.orders).map(o=>`<div class="card"><b>#${o
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
