@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Commande</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><h1>🛒 Commander</h1><section class="card">
+<label>Nom complet <input id="name"></label><label>Téléphone <input id="phone"></label><label>Adresse de livraison <textarea id="address"></textarea></label>
+<label>Produit <select id="product"></select></label><label>Quantité <input id="qty" type="number" min="1" value="1"></label>
+<label>Code promo <input id="coupon"></label><label>Code affilié <input id="aff" placeholder="GAC10001"></label>
+<label>Mode de paiement <select id="pay"><option>TMoney</option><option>Flooz</option></select></label>
+<button onclick="create()">Créer la commande</button></section><section class="card"><h2>Commandes</h2><div id="list"></div></section></main>
+<script src="app.js"></script><script>
+const ps=get(K.products); product.innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)} — stock ${p.stock}</option>`).join('');
+const params=new URLSearchParams(location.search); if(params.get('ref'))aff.value=params.get('ref');
+function create(){try{const o=createOrder({customerName:name.value,phone:phone.value,address:address.value,productId:product.value,qty:qty.value,coupon:coupon.value,affiliateCode:aff.value,paymentMethod:pay.value,deliveryFee:get(K.settings)[0].deliveryFee});render(); alert('Commande créée. Clique sur Payer pour confirmer le paiement.');}catch(e){alert(e.message)}}
+function render(){list.innerHTML=get(K.orders).map(o=>`<div class="card"><b>#${o.id}</b> — ${esc(o.productName)} — ${money(o.total)}<p>${esc(o.status)} · ${esc(o.paymentStatus)} · Livraison: ${esc(o.deliveryStatus)}</p>${o.paymentStatus!=='Payé'?`<button onclick="payOrder('${o.id}','TMoney');render()">Payer TMoney</button><button onclick="payOrder('${o.id}','Flooz');render()">Payer Flooz</button>`:''}</div>`).join('')||'<p>Aucune commande.</p>'}render();
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

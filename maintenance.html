@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centre de maintenance — GAC</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">GAC <span>Global Affiliate Center</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="director.html">Directeur</a>
+    <a href="management.html">Gestion</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <p class="eyebrow">ESPACE DIRECTEUR</p>
+    <h1>🛠️ Centre de maintenance</h1>
+    <p>Surveillez l'état du site, les alertes, les utilisateurs connectés et les fonctions sensibles.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h3>🟢 État du site</h3><p id="siteStatus">Opérationnel</p></div>
+    <div class="card"><h3>👥 Utilisateurs actifs</h3><p id="activeUsers">0</p></div>
+    <div class="card"><h3>🛒 Commandes</h3><p id="orderCount">0</p></div>
+    <div class="card"><h3>⚠️ Alertes</h3><p id="alertCount">0</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Contrôle du site</h2>
+    <label><input type="checkbox" id="maintenanceMode"> Activer temporairement le mode maintenance</label>
+    <p class="muted">En production, ce réglage devra être contrôlé côté serveur pour être réellement sécurisé.</p>
+    <button class="btn" onclick="saveMaintenance()">Enregistrer</button>
+  </section>
+
+  <section class="card">
+    <h2>Fonctions</h2>
+    <div class="grid">
+      <label><input type="checkbox" id="payments"> Paiements</label>
+      <label><input type="checkbox" id="registrations"> Inscriptions</label>
+      <label><input type="checkbox" id="orders"> Commandes</label>
+      <label><input type="checkbox" id="chat"> Chat</label>
+    </div>
+    <button class="btn" onclick="saveModules()">Enregistrer les fonctions</button>
+  </section>
+
+  <section class="card">
+    <h2>💾 Sauvegarde</h2>
+    <p>Créez une copie locale des données de démonstration avant toute modification.</p>
+    <button class="btn" onclick="backupData()">Créer une sauvegarde JSON</button>
+    <span id="backupMsg"></span>
+  </section>
+
+  <section class="card">
+    <h2>📋 Activité récente</h2>
+    <div id="activity">Aucune activité enregistrée.</div>
+  </section>
+</main>
+
+<footer class="gac-footer">
+  <strong>GAC — Global Affiliate Center</strong><br>
+  <span class="gac-slogan">L’avenir de l’affiliation commence ici.</span><br>
+  <span class="gac-founder">Fondateur : HOUNKPATI ISRAËL SETH</span><br>
+  © 2026 GAC — HOUNKPATI ISRAËL SETH
+</footer>
+
+<script>
+const keys = {
+  orders: "gac_orders_v6",
+  audit: "gac_audit_v6",
+  affiliates: "gac_affiliates_v5",
+  maintenance: "gac_maintenance_v11",
+  modules: "gac_modules_v11"
+};
+
+function read(k, fallback=[]) {
+  try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback)); }
+  catch(e) { return fallback; }
+}
+function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+function load() {
+  const orders = read(keys.orders, []);
+  const affiliates = read(keys.affiliates, []);
+  const audit = read(keys.audit, []);
+  const m = read(keys.maintenance, {enabled:false});
+  const mods = read(keys.modules, {payments:true, registrations:true, orders:true, chat:true});
+
+  document.getElementById("orderCount").textContent = orders.length;
+  document.getElementById("activeUsers").textContent =
+    affiliates.filter(a => a.active !== false).length;
+  document.getElementById("alertCount").textContent =
+    audit.filter(a => /error|fail|alerte/i.test(JSON.stringify(a))).length;
+
+  document.getElementById("siteStatus").textContent = m.enabled ? "Maintenance" : "Opérationnel";
+  document.getElementById("maintenanceMode").checked = !!m.enabled;
+  for (const k of ["payments","registrations","orders","chat"])
+    document.getElementById(k).checked = mods[k] !== false;
+
+  const recent = audit.slice(-8).reverse();
+  document.getElementById("activity").innerHTML = recent.length
+    ? recent.map(x => `<p>• ${escapeHtml(JSON.stringify(x))}</p>`).join("")
+    : "Aucune activité enregistrée.";
+}
+function saveMaintenance() {
+  write(keys.maintenance, {enabled: document.getElementById("maintenanceMode").checked, updatedAt: new Date().toISOString()});
+  load();
+  alert("Réglage de maintenance enregistré.");
+}
+function saveModules() {
+  write(keys.modules, {
+    payments: document.getElementById("payments").checked,
+    registrations: document.getElementById("registrations").checked,
+    orders: document.getElementById("orders").checked,
+    chat: document.getElementById("chat").checked,
+    updatedAt: new Date().toISOString()
+  });
+  alert("Fonctions enregistrées.");
+}
+function backupData() {
+  const data = {};
+  for (let i=0;i<localStorage.length;i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("gac_")) data[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gac-sauvegarde-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById("backupMsg").textContent = " Sauvegarde créée.";
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directeur — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"></head>
+<body><header><div class="brand">GAC <span>Espace Directeur</span></div><nav><a href="index.html">Accueil</a><a href="products.html">Produits</a><a href="maintenance.html">🛠️ Maintenance</a></nav></header>
+<main class="container"><div class="card"><h1>Tableau de bord Directeur</h1><div id="overview" class="stats"></div></div>
+<div class="grid"><div class="card"><h2>👥 Affiliés</h2><div id="affiliates"></div></div><div class="card"><h2>🏦 Demandes de retrait</h2><div id="withdrawals"></div></div></div>
+<div class="card"><h2>💳 Transactions</h2><div id="transactions"></div></div>
+<div class="card"><h2>➕ Ajouter une transaction</h2><form id="txform" class="formgrid"><input name="affiliate" placeholder="Code affilié" required><input name="product" placeholder="Nom du produit" required><input name="amount" type="number" placeholder="Montant FCFA" required><input name="rate" type="number" placeholder="Commission %" value="10" required><button class="btn" type="submit">Enregistrer la vente</button></form></div>
+</main><script src="app.js"></script><script>
+renderDirector();
+document.getElementById('txform').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const a=getAffiliates().find(x=>x.code===f.get('affiliate'));if(!a)return alert('Affilié introuvable');addTransaction(a.id,f.get('product'),Number(f.get('amount')),Number(f.get('rate')));e.target.reset();renderDirector();});
+</script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

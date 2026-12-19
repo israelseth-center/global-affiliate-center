@@ -1,0 +1,26 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC V7 — Directeur</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="top"><b>GAC V7</b><nav><a href="index.html">Accueil</a><a href="products.html">Produits</a><a href="orders.html">Commandes</a><a href="director.html">Directeur</a></nav></header>
+<main class="container"><h1>📈 Tableau de bord directeur</h1><p>Vue centralisée des ventes, commissions, retraits, stock et sécurité.</p>
+<section class="grid">
+<div class="card"><small>Chiffre d'affaires</small><h2 id="ca">0 FCFA</h2></div><div class="card"><small>Commissions</small><h2 id="comm">0 FCFA</h2></div>
+<div class="card"><small>Commandes</small><h2 id="ord">0</h2></div><div class="card"><small>Stock faible</small><h2 id="low">0</h2></div>
+</section>
+<section class="card"><h2>💸 Retraits</h2><div id="withdrawals"></div></section>
+<section class="card"><h2>📦 Commandes récentes</h2><div id="orders"></div></section>
+<section class="card"><h2>🛡️ Journal de sécurité</h2><div id="audit"></div></section>
+</main><script src="app.js"></script><script>
+const M=n=>new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA'; const O=get(K.orders),T=get(K.transactions),P=get(K.products),W=get(K.withdrawals);
+ca.textContent=M(O.reduce((s,x)=>s+x.total,0));comm.textContent=M(T.reduce((s,x)=>s+x.amount,0));ord.textContent=O.length;low.textContent=P.filter(x=>x.stock<=Number(get(K.settings)[0].lowStock||5)).length;
+withdrawals.innerHTML=W.map(w=>`<p><b>${esc(w.affiliateName)}</b> — ${M(w.amount)} — ${esc(w.status)} ${w.status==='En attente'?`<button onclick="processW('${w.id}',1)">Valider</button> <button onclick="processW('${w.id}',0)">Refuser</button>`:''}</p>`).join('')||'<p>Aucun retrait.</p>';
+orders.innerHTML=O.slice(0,10).map(o=>`<p>#${o.id} — ${esc(o.productName)} — ${M(o.total)} — ${esc(o.status)} — ${esc(o.paymentMethod)}</p>`).join('')||'<p>Aucune commande.</p>';
+audit.innerHTML=get(K.audit).slice(0,15).map(a=>`<p><small>${new Date(a.at).toLocaleString()}</small> — ${esc(a.action)} — ${esc(a.detail)}</p>`).join('');
+function processW(id,ok){approveWithdrawal(id,!!ok);location.reload();}
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

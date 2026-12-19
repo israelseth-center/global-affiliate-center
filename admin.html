@@ -1,0 +1,9 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"></head><body><header><div class="brand">GAC <span>Administration</span></div></header><main class="container"><div class="card"><h1>⚙️ Gestion des rôles</h1><p>Rôles disponibles : Directeur, Administrateur, Affilié, Client.</p><div id="roles"></div></div></main><script src="app.js"></script><script>const roles=getRoles();document.getElementById('roles').innerHTML=roles.map(r=>`<div class="card"><b>${r.name}</b> — ${r.role}</div>`).join('')||'Aucun utilisateur enregistré.';</script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avis — GAC</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand">GAC <span>Avis produits</span></div><nav><a href="products.html">Produits</a><a href="orders.html">Commander</a></nav></header>
+<main class="container"><div class="card"><h1>⭐ Avis et évaluations</h1><form id="review" class="formgrid"><select name="product" id="rp"></select><input name="name" placeholder="Votre nom" required><select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea name="comment" placeholder="Votre avis" required></textarea><button class="btn">Publier</button></form></div><div id="reviews"></div></main>
+<script src="app.js"></script><script>
+document.getElementById('rp').innerHTML=getProducts().map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+function rr(){document.getElementById('reviews').innerHTML=getReviews().map(r=>`<div class="card"><b>${r.name}</b> — ${'⭐'.repeat(r.rating)}<p>${r.comment}</p><small>${r.product}</small></div>`).join('')||'<p>Aucun avis.</p>'}
+document.getElementById('review').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),p=getProducts().find(x=>x.id===f.get('product'));saveReviews([...getReviews(),{name:f.get('name'),rating:Number(f.get('rating')),comment:f.get('comment'),product:p?.name||'',date:new Date().toISOString()}]);e.target.reset();rr()});rr();
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

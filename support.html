@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support — GAC</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand">GAC <span>Support & Chat</span></div><nav><a href="index.html">Accueil</a><a href="orders.html">Commandes</a><a href="director.html">Directeur</a></nav></header>
+<main class="container"><div class="grid"><div class="card"><h1>🎫 Ouvrir un ticket</h1><form id="ticket"><input name="name" placeholder="Votre nom" required><input name="subject" placeholder="Sujet" required><textarea name="message" placeholder="Décrivez votre demande" required></textarea><button class="btn">Envoyer</button></form></div>
+<div class="card"><h1>💬 Chat</h1><p>Canal de discussion entre client, affilié et Directeur.</p><div id="chatbox" class="chatbox"></div><form id="chat"><input name="from" placeholder="Votre nom" required><input name="message" placeholder="Votre message" required><button class="btn">Envoyer</button></form></div></div>
+<div class="card"><h2>Mes tickets</h2><div id="tickets"></div></div></main>
+<script src="app.js"></script><script>
+function render(){const t=getTickets();document.getElementById('tickets').innerHTML=t.length?t.map(x=>`<p><b>${x.subject}</b> — ${x.status}<br>${x.message}</p>`).join(''):'Aucun ticket.';const c=getChats();document.getElementById('chatbox').innerHTML=c.map(x=>`<p><b>${x.from}:</b> ${x.message}</p>`).join('')}
+document.getElementById('ticket').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);saveTickets([...getTickets(),{id:uid('TK'),name:f.get('name'),subject:f.get('subject'),message:f.get('message'),status:'ouvert',date:new Date().toISOString()}]);e.target.reset();render()});
+document.getElementById('chat').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);saveChats([...getChats(),{from:f.get('from'),message:f.get('message'),date:new Date().toISOString()}]);e.target.reset();render()});render();
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

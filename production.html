@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAC — Mise en production</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+<section class="card">
+<h1>GAC — Mise en production</h1>
+<p><strong>Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
+<p><strong>Slogan :</strong> L’avenir de l’affiliation commence ici.</p>
+<h2>Architecture de sécurité</h2>
+<ul>
+<li>Authentification côté serveur et mots de passe hachés.</li>
+<li>Sessions sécurisées, contrôle des rôles et accès Directeur protégé.</li>
+<li>Validation serveur de toutes les commandes, commissions et retraits.</li>
+</ul>
+<h2>Paiements</h2>
+<ul>
+<li>Connecteur TMoney/Flooz prévu côté serveur.</li>
+<li>Vérification serveur du statut de paiement avant validation d'une commande.</li>
+<li>Les clés secrètes ne doivent jamais être placées dans le navigateur.</li>
+</ul>
+<h2>Email et SMS OTP</h2>
+<ul>
+<li>Création et vérification d'un code OTP avec expiration.</li>
+<li>Confirmation email et téléphone après inscription.</li>
+<li>Réinitialisation sécurisée du mot de passe.</li>
+</ul>
+<h2>Base de données</h2>
+<ul>
+<li>Utilisateurs, produits, commandes, transactions, commissions, retraits, tickets et journaux.</li>
+<li>Contraintes et contrôles serveur pour éviter les doublons et manipulations.</li>
+</ul>
+<h2>Sauvegardes</h2>
+<ul>
+<li>Sauvegardes planifiées de la base de données.</li>
+<li>Rétention et restauration à tester régulièrement.</li>
+</ul>
+<h2>Conformité</h2>
+<ul>
+<li>Conditions d'utilisation.</li>
+<li>Politique de confidentialité.</li>
+<li>Mentions légales et règles de traitement des données.</li>
+</ul>
+<h2>Tests avant lancement</h2>
+<ul>
+<li>Inscription et OTP.</li>
+<li>Connexion et récupération du mot de passe.</li>
+<li>Commande et paiement.</li>
+<li>Attribution affilié et calcul des commissions.</li>
+<li>Retrait et validation Directeur.</li>
+<li>Parrainage MLM et calcul des niveaux.</li>
+<li>Permissions et sécurité.</li>
+<li>Factures, notifications et sauvegardes.</li>
+</ul>
+<div class="notice"><strong>Important :</strong> cette version contient la structure et les écrans nécessaires, mais un vrai paiement TMoney/Flooz, l'envoi réel de SMS/email et une base de données distante nécessitent les comptes/API et identifiants du fournisseur. Ils ne sont pas inventés ni intégrés comme de fausses connexions.</div>
+</section>
+</main>
+</body>
+</html>

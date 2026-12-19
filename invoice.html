@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Facture</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><section class="card" id="invoice"><h1>GAC — FACTURE</h1><div id="body"></div></section><button onclick="window.print()">🧾 Imprimer / Enregistrer en PDF</button></main><script src="app.js"></script><script>
+const id=new URLSearchParams(location.search).get('id'),o=get(K.orders).find(x=>x.id===id);if(o)body.innerHTML=`<p><b>Facture :</b> ${esc(o.id)}</p><p>Date : ${new Date(o.createdAt).toLocaleString()}</p><hr><p>Client : ${esc(o.customerName)}</p><p>Téléphone : ${esc(o.phone)}</p><p>Adresse : ${esc(o.address)}</p><hr><p>Produit : ${esc(o.productName)} × ${o.qty}</p><p>Sous-total : ${money(o.subtotal)}</p><p>Réduction : ${money(o.discount)}</p><p>Livraison : ${money(Number(o.total)-Number(o.subtotal)+Number(o.discount))}</p><h2>Total : ${money(o.total)}</h2><p>Paiement : ${esc(o.paymentMethod)} — ${esc(o.paymentStatus)}</p>`;else body.textContent='Commande introuvable';
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

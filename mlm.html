@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Parrainage MLM</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><h1>🌐 Parrainage à plusieurs niveaux</h1><p>Les commissions sont calculées automatiquement lors d'un paiement confirmé.</p>
+<section class="card"><h2>Barème</h2><p>Niveau 1 : 100% de la commission directe · Niveau 2 : 3% de la commission directe · Niveau 3 : 1% de la commission directe.</p></section>
+<section class="card"><h2>Réseau des affiliés</h2><div id="list"></div></section></main><script src="app.js"></script><script>
+const A=get(K.affiliates);list.innerHTML=A.map(a=>`<div class="card"><b>${esc(a.name)}</b><p>Code : ${esc(a.code)} · Niveau : ${a.level} · Parrain : ${esc(a.parentCode||'Aucun')} · Solde : ${money(a.balance)}</p><p>Lien : <code>${location.origin+location.pathname.replace(/[^/]*$/,'')}orders.html?ref=${encodeURIComponent(a.code)}</code></p></div>`).join('');
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

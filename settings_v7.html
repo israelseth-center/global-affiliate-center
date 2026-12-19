@@ -1,0 +1,20 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC V7 — Paramètres</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><h1>⚙️ Paramètres GAC</h1>
+<section class="card"><h2>🌍 Langue et livraison</h2><label>Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label><label>Frais de livraison <input id="fee" type="number"></label><label>Seuil stock faible <input id="low" type="number"></label><button onclick="save()">Enregistrer</button></section>
+<section class="card"><h2>🎟️ Codes promo</h2><input id="cc" placeholder="Code"><select id="ct"><option value="percent">Pourcentage</option><option value="fixed">Montant fixe</option></select><input id="cv" type="number" placeholder="Valeur"><input id="ce" type="date"><button onclick="coupon()">Créer</button><div id="coupons"></div></section>
+<section class="card"><h2>💰 Paiements</h2><p>Modes prévus : TMoney et Flooz. Cette version est un prototype : la connexion réelle au prestataire nécessite les identifiants marchands et un backend sécurisé.</p></section>
+</main><script src="app.js"></script><script>
+let s=get(K.settings)[0];lang.value=s.language;fee.value=s.deliveryFee;low.value=s.lowStock;
+function save(){s.language=lang.value;s.deliveryFee=Number(fee.value);s.lowStock=Number(low.value);put(K.settings,[s]);audit('Paramètres modifiés');alert('Paramètres enregistrés');}
+function coupon(){if(!cc.value||!ce.value)return alert('Remplis les champs');addCoupon({code:cc.value,type:ct.value,value:cv.value,expires:ce.value});cc.value='';render();}
+function render(){coupons.innerHTML=get(K.coupons).map(c=>`<p><b>${esc(c.code)}</b> — ${c.type==='percent'?c.value+'%':M(c.value)} — expire ${c.expires}</p>`).join('')}
+const M=n=>new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA';render();
+</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

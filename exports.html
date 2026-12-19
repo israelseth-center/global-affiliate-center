@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Exports</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><h1>📊 Export des données</h1><p>Les exports ci-dessous produisent des fichiers CSV compatibles avec Excel.</p>
+<button onclick="exportCSV('gac-ventes.csv',get(K.orders))">Exporter ventes</button>
+<button onclick="exportCSV('gac-affilies.csv',get(K.affiliates))">Exporter affiliés</button>
+<button onclick="exportCSV('gac-transactions.csv',get(K.transactions))">Exporter transactions</button>
+<button onclick="exportCSV('gac-retraits.csv',get(K.withdrawals))">Exporter retraits</button>
+<p>Pour les factures PDF et les paiements réels, un backend devra générer les documents et appeler les prestataires de paiement.</p></main><script src="app.js"></script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

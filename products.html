@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Produits</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="container"><h1>🔎 Produits et stock</h1><input id="q" placeholder="Rechercher par nom ou catégorie..." oninput="render()"><select id="sort" onchange="render()"><option value="popular">Popularité</option><option value="price">Prix</option><option value="stock">Stock</option></select>
+<section class="card"><h2>Ajouter un produit</h2><input id="name" placeholder="Nom"><input id="cat" placeholder="Catégorie"><input id="price" type="number" placeholder="Prix"><input id="stock" type="number" placeholder="Stock"><input id="rate" type="number" placeholder="Commission %"><button onclick="add()">Ajouter</button></section>
+<section id="list" class="grid"></section></main><script src="app.js"></script><script>
+function add(){if(!name.value||!price.value)return alert('Nom et prix requis');addProduct({name:name.value,category:cat.value,price:price.value,stock:stock.value||0,rate:rate.value||10,popular:0,image:''});name.value='';cat.value='';price.value='';stock.value='';rate.value='';render();}
+function render(){let a=get(K.products),s=q.value.toLowerCase();a=a.filter(p=>(p.name+' '+p.category).toLowerCase().includes(s));if(sort.value==='price')a.sort((x,y)=>x.price-y.price);if(sort.value==='stock')a.sort((x,y)=>x.stock-y.stock);if(sort.value==='popular')a.sort((x,y)=>y.popular-x.popular);list.innerHTML=a.map(p=>`<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.category)} · ${money(p.price)} · commission ${p.rate}%</p><p>Stock : <b>${p.stock}</b> ${p.stock<=Number(get(K.settings)[0].lowStock)?'⚠️ faible':''}</p></article>`).join('')}</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>

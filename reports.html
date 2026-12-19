@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapports — GAC</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="brand">GAC <span>Rapports financiers</span></div><nav><a href="director.html">Directeur</a><a href="orders.html">Commandes</a></nav></header><main class="container"><div class="card"><h1>📊 Rapports financiers</h1><div id="r" class="stats"></div><div id="audit"></div></div></main><script src="app.js"></script><script>const t=getTransactions(),o=getOrders(),w=getWithdrawals();document.getElementById('r').innerHTML=`<div class="stat"><b>${money(o.reduce((s,x)=>s+x.amount,0))}</b><br>Chiffre d'affaires</div><div class="stat"><b>${money(t.reduce((s,x)=>s+x.commission,0))}</b><br>Commissions</div><div class="stat"><b>${money(w.reduce((s,x)=>s+x.amount,0))}</b><br>Retraits demandés</div><div class="stat"><b>${o.length}</b><br>Commandes</div>`;document.getElementById('audit').innerHTML='<h2>🛡️ Journal de sécurité</h2>'+getAudit().map(a=>`<p>${new Date(a.date).toLocaleString('fr-FR')} — ${a.action}</p>`).join('');</script>
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
+
+</body></html>
