@@ -82,7 +82,7 @@ function create() {
     if (typeof sendOrderToWhatsApp === "function") {
       sendOrderToWhatsApp(o, txref.value.trim());
     } else {
-      const msg = `Nouvelle commande GAC (${o.id}) - ${o.productName} - ${money(o.total)} via ${o.paymentMethod} - Réf: ${txref.value.trim()}`;
+      const msg = `🛒 NOUVELLE COMMANDE GAC (${o.id})\n• Client : ${o.customerName} (${o.phone})\n• Produit : ${o.productName} (x${o.qty})\n• Total payé : ${money(o.total)}\n• Réseau : ${o.paymentMethod}\n• Réf. SMS : ${txref.value.trim()}`;
       window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
     }
   } catch (e) {
