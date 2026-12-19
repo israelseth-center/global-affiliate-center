@@ -1,16 +1,21 @@
-
 const K = {
   affiliates:"gac_affiliates_v7", products:"gac_products_v7", orders:"gac_orders_v7",
   transactions:"gac_transactions_v7", withdrawals:"gac_withdrawals_v7", users:"gac_users_v7",
   coupons:"gac_coupons_v7", notifications:"gac_notifications_v7", audit:"gac_audit_v7",
   settings:"gac_settings_v7", sessions:"gac_sessions_v7", referrals:"gac_referrals_v7"
 };
+const GAC_PAYMENT = {
+  mixx: "90 02 45 14",       // <-- Mettez votre numéro Mixx by Yas ici
+  flooz: "99 17 95 34",      // <-- Mettez votre numéro Flooz ici
+  owner: "HOUNKPATI ISRAËL SETH",
+  whatsapp: "22890024514"    // <-- Mettez votre WhatsApp (228 + 8 chiffres, sans +)
+};
 const seed = (key, value) => { if(!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); };
 const get = key => JSON.parse(localStorage.getItem(key)||"[]");
 const put = (key,v) => localStorage.setItem(key,JSON.stringify(v));
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const money = n => new Intl.NumberFormat("fr-FR").format(Number(n||0))+" FCFA";
-const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"'"}[m]));
 
 seed(K.settings,{siteName:"GAC — Global Affiliate Center",currency:"FCFA",language:"fr",deliveryFee:1500,lowStock:5,mlmRates:[10,3,1]});
 seed(K.products,[
@@ -69,10 +74,23 @@ function createOrder(data){
   const o={id:uid("ORD"),createdAt:new Date().toISOString(),status:"En attente",paymentStatus:"Non payé",
     customerName:data.customerName,phone:data.phone,address:data.address,productId:p.id,productName:p.name,
     qty,subtotal,discount:cp.discount,total,coupon:cp.coupon?.code||"",affiliateCode:data.affiliateCode||"",
-    paymentMethod:data.paymentMethod||"TMoney",deliveryStatus:"À préparer"};
+    paymentMethod:data.paymentMethod||"Mixx by Yas",txRef:data.txRef||"",deliveryStatus:"À préparer"};
   const orders=get(K.orders); orders.unshift(o); put(K.orders,orders);
   audit("Commande créée",o.id); notify("Nouvelle commande",`${p.name} — ${money(total)}`,"director");
   return o;
+}
+function sendOrderToWhatsApp(order, txRef = "") {
+  const ref = txRef || order.txRef || "";
+  const msg = [
+    `🛒 *NOUVELLE COMMANDE GAC* (${order.id})`,
+    `• Client : ${order.customerName} (${order.phone})`,
+    `• Produit : ${order.productName} (x${order.qty})`,
+    `• Total payé : ${money(order.total)}`,
+    `• Réseau : ${order.paymentMethod}`,
+    ref ? `• Réf. SMS : ${ref}` : "",
+    order.affiliateCode ? `• Code Affilié : ${order.affiliateCode}` : ""
+  ].filter(Boolean).join("\n");
+  window.open(`https://wa.me{GAC_PAYMENT.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 function payOrder(id,method){
   const orders=get(K.orders), o=orders.find(x=>x.id===id); if(!o) return;
