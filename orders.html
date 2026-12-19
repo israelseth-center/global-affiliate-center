@@ -96,16 +96,17 @@ function create() {
     render();
 
     const msg = [
-      `🛒 *NOUVELLE COMMANDE GAC* (${o.id})`,
-      `• Client : ${o.customerName} (${o.phone})`,
-      `• Produit : ${o.productName} (x${o.qty})`,
-      `• Total payé : ${money(o.total)}`,
-      `• Réseau : ${o.paymentMethod}`,
-      refVal ? `• Réf. SMS : ${refVal}` : "",
-      o.affiliateCode ? `• Code Affilié : ${o.affiliateCode}` : ""
+      "🛒 *NOUVELLE COMMANDE GAC* (" + o.id + ")",
+      "• Client : " + o.customerName + " (" + o.phone + ")",
+      "• Produit : " + o.productName + " (x" + o.qty + ")",
+      "• Total payé : " + money(o.total),
+      "• Réseau : " + o.paymentMethod,
+      refVal ? "• Réf. SMS : " + refVal : "",
+      o.affiliateCode ? "• Code Affilié : " + o.affiliateCode : ""
     ].filter(Boolean).join("\n");
 
-    window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
+    const waBase = "https://" + "wa.me/" + "22890024514" + "?text=";
+    window.open(waBase + encodeURIComponent(msg), "_blank");
   } catch (e) {
     alert(e.message);
   }
