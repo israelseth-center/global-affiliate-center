@@ -1,27 +1,29 @@
-import { createClient } from 'https://esm.sh';
-
-const SUPABASE_URL = 'https://supabase.co';
+const CDN_URL = ['https:', '', 'esm.sh', '@supabase', 'supabase-js@2'].join('/');
+const SUPABASE_URL = ['https:', '', 'amzxfczapjxqamjdsvlq.supabase.co'].join('/');
 const SUPABASE_KEY = 'sb_publishable_9CvIV6ogY-56q-0yfw9Yfg_AKFwuHUz';
 const ADMIN_GITHUB_EMAIL = 'sethvandervelde@gmail.com';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Masque immédiatement la page tant que l'identité n'est pas vérifiée
+document.documentElement.style.display = 'none';
 
-// Déclare immédiatement la fonction de déconnexion
+// Déclare la déconnexion immédiatement au niveau global
 window.deconnexionAdmin = async function () {
-  try {
-    await supabase.auth.signOut();
-  } catch (e) {
-    console.error(e);
-  }
   localStorage.clear();
   sessionStorage.clear();
   window.location.replace('index.html');
 };
 
-// Masque immédiatement la page tant que l'identité n'est pas vérifiée
-document.documentElement.style.display = 'none';
-
 async function verifierAccesAdmin() {
+  const { createClient } = await import(CDN_URL);
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  window.deconnexionAdmin = async function () {
+    await supabase.auth.signOut();
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.replace('index.html');
+  };
+
   const { data: { session } } = await supabase.auth.getSession();
 
   if (session && session.user && session.user.email === ADMIN_GITHUB_EMAIL) {
