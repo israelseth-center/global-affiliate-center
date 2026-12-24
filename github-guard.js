@@ -6,6 +6,18 @@ const ADMIN_GITHUB_EMAIL = 'sethvandervelde@gmail.com';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Déclare immédiatement la fonction de déconnexion
+window.deconnexionAdmin = async function () {
+  try {
+    await supabase.auth.signOut();
+  } catch (e) {
+    console.error(e);
+  }
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.replace('index.html');
+};
+
 // Masque immédiatement la page tant que l'identité n'est pas vérifiée
 document.documentElement.style.display = 'none';
 
@@ -38,10 +50,5 @@ async function verifierAccesAdmin() {
     };
   }
 }
-
-window.deconnexionAdmin = async () => {
-  await supabase.auth.signOut();
-  window.location.href = 'index.html';
-};
 
 verifierAccesAdmin();
