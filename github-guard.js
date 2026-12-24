@@ -45,9 +45,10 @@ async function verifierAccesAdmin() {
     document.documentElement.style.display = '';
 
     document.getElementById('btn-github-login').onclick = async () => {
+      const pageActuelle = window.location.origin + window.location.pathname;
       await supabase.auth.signInWithOAuth({
         provider: 'github',
-        options: { redirectTo: window.location.href }
+        options: { redirectTo: pageActuelle }
       });
     };
   }
