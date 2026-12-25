@@ -1,10 +1,101 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inscription — GAC</title><link rel="stylesheet" href="styles.css"></head>
-<body><main class="container narrow"><div class="card"><h1>Créer mon compte affilié</h1><form id="reg">
-<label>Nom complet*<input name="name" required></label><label>Numéro de téléphone*<input name="phone" required></label><label>Pays*<input name="country" required value="Togo"></label><label>Email*<input type="email" name="email" required></label><label>Mot de passe*<input type="password" name="password" required minlength="6"></label>
-<button class="btn" type="submit">Créer mon compte</button></form><p id="msg" class="success"></p></div></main>
-<script src="app.js"></script><script>
-document.getElementById('reg').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const a={id:uid('AFF'),name:f.get('name'),phone:f.get('phone'),country:f.get('country'),email:f.get('email'),password:f.get('password'),code:uniqueCode(),status:'active',clicks:0,sales:0,commission:0,balance:0,createdAt:new Date().toISOString()};const list=getAffiliates();list.push(a);saveAffiliates(list);localStorage.setItem('gac_current_affiliate',a.id);document.getElementById('msg').textContent='Merci ! Votre compte a été créé. Votre code affilié est '+a.code+'.';});
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inscription — GAC</title><link rel="stylesheet" href="styles.css"><style>
+  .narrow { max-width: 560px; }
+  label { display: block; font-weight: 600; color: #e2e8f0; margin-top: 4px; }
+  .success-box {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid #10b981;
+    border-radius: 12px;
+    color: #ecfdf5;
+  }
+</style></head>
+<body>
+<header>
+  <div class="brand">GAC <span>Inscription Partenaire</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="affiliate.html">Déjà inscrit ?</a>
+    <a href="support.html">Support</a>
+  </nav>
+</header>
+
+<main class="container narrow">
+  <div class="card">
+    <h1>🚀 Créer mon compte affilié</h1>
+    <p>Rejoignez le programme partenaire Global Affiliate Center et obtenez immédiatement votre lien unique.</p>
+
+    <form id="reg">
+      <label>Nom complet *<input name="name" placeholder="Ex: Koffi Mensah" required></label>
+      <label>Numéro WhatsApp *<input name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
+      <label>Pays *<input name="country" required value="Togo"></label>
+      <label>Adresse e-mail *<input type="email" name="email" placeholder="exemple@gmail.com" required></label>
+      <label>Mot de passe *<input type="password" name="password" placeholder="6 caractères minimum" required minlength="6"></label>
+      <button class="btn" type="submit" style="width:100%;font-size:1.05rem;">✨ Créer mon compte affilié</button>
+    </form>
+
+    <div id="msgBox" class="success-box">
+      <h3 style="color:#34d399;margin-bottom:8px;">✅ Compte créé avec succès !</h3>
+      <p id="msg" style="color:#f8fafc;margin-bottom:14px;"></p>
+      <div class="actions">
+        <a class="btn" href="affiliate.html">📊 Ouvrir mon espace affilié</a>
+        <a class="btn secondary" id="btnNotifyWa" target="_blank">📲 Activer via WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+document.getElementById('reg').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const codeGenere = (typeof uniqueCode === 'function') ? uniqueCode() : ('GAC-' + Math.floor(1000 + Math.random() * 9000));
+  const idGenere = (typeof uid === 'function') ? uid('AFF') : ('AFF-' + Date.now());
+
+  const a = {
+    id: idGenere,
+    name: f.get('name').trim(),
+    phone: f.get('phone').trim(),
+    country: f.get('country').trim(),
+    email: f.get('email').trim(),
+    password: f.get('password'),
+    code: codeGenere,
+    status: 'active',
+    clicks: 0,
+    sales: 0,
+    commission: 0,
+    balance: 0,
+    createdAt: new Date().toISOString()
+  };
+
+  if (typeof getAffiliates === 'function' && typeof saveAffiliates === 'function') {
+    const list = getAffiliates();
+    list.push(a);
+    saveAffiliates(list);
+  }
+
+  localStorage.setItem('gac_current_affiliate', a.id);
+  localStorage.setItem('gac_affiliate_code', a.code);
+
+  document.getElementById('msg').innerHTML = 'Bienvenue <strong>' + a.name + '</strong> ! Votre code affilié personnel est : <strong style="color:#fbbf24;font-size:1.15rem;">' + a.code + '</strong>.';
+
+  const waText = encodeURIComponent(
+    "👋 *NOUVEL AFFILIÉ INSCRIT — GAC*\n" +
+    "Nom : " + a.name + "\n" +
+    "Téléphone : " + a.phone + "\n" +
+    "Pays : " + a.country + "\n" +
+    "Code Affilié : " + a.code
+  );
+  document.getElementById('btnNotifyWa').href = ['https:', '', 'wa.me', '22890024514?text=' + waText].join('/');
+
+  document.getElementById('msgBox').style.display = 'block';
+  e.target.reset();
+});
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
