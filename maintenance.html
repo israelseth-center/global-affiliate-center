@@ -5,29 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Centre de maintenance — GAC</title>
 <link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
+<style>
+  input[type="checkbox"] {
+    width: auto;
+    margin: 0 8px 0 0;
+    accent-color: #f59e0b;
+    transform: scale(1.15);
+  }
+  label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+    color: #e2e8f0;
+  }
+</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">GAC <span>Global Affiliate Center</span></div>
+  <div class="brand">GAC <span>Maintenance</span></div>
   <nav>
     <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
     <a href="director.html">Directeur</a>
     <a href="management.html">Gestion</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button>
   </nav>
 </header>
 
 <main class="container">
-  <section class="hero">
-    <p class="eyebrow">ESPACE DIRECTEUR</p>
+  <section class="card">
+    <p style="color:#fbbf24;font-weight:700;font-size:0.85rem;margin-bottom:4px;">ESPACE DIRECTEUR</p>
     <h1>🛠️ Centre de maintenance</h1>
     <p>Surveillez l'état du site, les alertes, les utilisateurs connectés et les fonctions sensibles.</p>
   </section>
 
   <section class="grid">
-    <div class="card"><h3>🟢 État du site</h3><p id="siteStatus">Opérationnel</p></div>
-    <div class="card"><h3>👥 Utilisateurs actifs</h3><p id="activeUsers">0</p></div>
-    <div class="card"><h3>🛒 Commandes</h3><p id="orderCount">0</p></div>
-    <div class="card"><h3>⚠️ Alertes</h3><p id="alertCount">0</p></div>
+    <div class="card"><h3>🟢 État du site</h3><p id="siteStatus" style="font-size:1.3rem;font-weight:700;color:#fff;">Opérationnel</p></div>
+    <div class="card"><h3>👥 Utilisateurs actifs</h3><p id="activeUsers" style="font-size:1.3rem;font-weight:700;color:#fff;">0</p></div>
+    <div class="card"><h3>🛒 Commandes</h3><p id="orderCount" style="font-size:1.3rem;font-weight:700;color:#fff;">0</p></div>
+    <div class="card"><h3>⚠️ Alertes</h3><p id="alertCount" style="font-size:1.3rem;font-weight:700;color:#fff;">0</p></div>
   </section>
 
   <section class="card">
@@ -52,7 +71,7 @@
     <h2>💾 Sauvegarde</h2>
     <p>Créez une copie locale des données de démonstration avant toute modification.</p>
     <button class="btn" onclick="backupData()">Créer une sauvegarde JSON</button>
-    <span id="backupMsg"></span>
+    <span id="backupMsg" style="color:#10b981;font-weight:600;margin-left:10px;"></span>
   </section>
 
   <section class="card">
@@ -133,7 +152,7 @@ function backupData() {
   a.download = "gac-sauvegarde-" + new Date().toISOString().slice(0,10) + ".json";
   a.click();
   URL.revokeObjectURL(a.href);
-  document.getElementById("backupMsg").textContent = " Sauvegarde créée.";
+  document.getElementById("backupMsg").textContent = "✅ Sauvegarde créée.";
 }
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
