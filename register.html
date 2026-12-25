@@ -29,15 +29,15 @@
 
     <form id="reg">
       <label>Nom complet *<input name="name" placeholder="Ex: Koffi Mensah" required></label>
-      <label>Numéro WhatsApp *<input name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
+      <label>Numéro WhatsApp *<input type="tel" name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
       <label>Pays *<input name="country" required value="Togo"></label>
       <label>Adresse e-mail *<input type="email" name="email" placeholder="exemple@gmail.com" required></label>
       <label>Mot de passe *<input type="password" name="password" placeholder="6 caractères minimum" required minlength="6"></label>
-      <button class="btn" type="submit" style="width:100%;font-size:1.05rem;">✨ Créer mon compte affilié</button>
+      <button class="btn" id="btnSubmitReg" type="submit" style="width:100%;font-size:1.05rem;">✨ Créer mon compte affilié</button>
     </form>
 
     <div id="msgBox" class="success-box">
-      <h3 style="color:#34d399;margin-bottom:8px;">✅ Compte créé avec succès !</h3>
+      <h3 style="color:#34d399;margin-bottom:8px;">✅ Compte créé et enregistré !</h3>
       <p id="msg" style="color:#f8fafc;margin-bottom:14px;"></p>
       <div class="actions">
         <a class="btn" href="affiliate.html">📊 Ouvrir mon espace affilié</a>
@@ -48,9 +48,14 @@
 </main>
 
 <script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
 <script>
-document.getElementById('reg').addEventListener('submit', e => {
+document.getElementById('reg').addEventListener('submit', async e => {
   e.preventDefault();
+  const btn = document.getElementById('btnSubmitReg');
+  btn.disabled = true;
+  btn.textContent = 'Enregistrement en cours...';
+
   const f = new FormData(e.target);
   const codeGenere = (typeof uniqueCode === 'function') ? uniqueCode() : ('GAC-' + Math.floor(1000 + Math.random() * 9000));
   const idGenere = (typeof uid === 'function') ? uid('AFF') : ('AFF-' + Date.now());
@@ -77,6 +82,11 @@ document.getElementById('reg').addEventListener('submit', e => {
     saveAffiliates(list);
   }
 
+  // Enregistrement distant dans Supabase
+  if (typeof window.dbSaveAffiliate === 'function') {
+    await window.dbSaveAffiliate(a);
+  }
+
   localStorage.setItem('gac_current_affiliate', a.id);
   localStorage.setItem('gac_affiliate_code', a.code);
 
@@ -92,6 +102,8 @@ document.getElementById('reg').addEventListener('submit', e => {
   document.getElementById('btnNotifyWa').href = ['https:', '', 'wa.me', '22890024514?text=' + waText].join('/');
 
   document.getElementById('msgBox').style.display = 'block';
+  btn.disabled = false;
+  btn.textContent = '✨ Créer mon compte affilié';
   e.target.reset();
 });
 </script>
