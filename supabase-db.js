@@ -99,3 +99,19 @@ window.dbApproveOrder = async function (orderId, affiliateCode, amount, ratePerc
 
   return msgCommission;
 };
+// Charge le profil en direct et les commandes parrainées d'un affilié
+window.dbLoadAffiliateData = async function (codeAffilie) {
+  const sb = await getSupabase();
+  const cleanCode = String(codeAffilie || '').trim();
+  if (!cleanCode) return { affiliate: null, orders: [] };
+
+  const [resAff, resOrders] = await Promise.all([
+    sb.from('affiliates').select('*').ilike('code', cleanCode).maybeSingle(),
+    sb.from('orders').select('*').ilike('affiliate_code', cleanCode).order('created_at', { ascending: false })
+  ]);
+
+  return {
+    affiliate: resAff.data || null,
+    orders: resOrders.data || []
+  };
+};
