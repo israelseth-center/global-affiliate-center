@@ -4,7 +4,10 @@
 <div class="card" style="border-color:#f59e0b;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
     <h1 style="margin:0;">🌐 Commandes & Affiliés en direct (Supabase)</h1>
-    <button class="btn secondary" onclick="chargerSupabase()">🔄 Actualiser</button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <label style="font-size:0.9rem;color:#fcd34d;">Taux commission % : <input id="sbCommRate" type="number" value="50" min="1" max="100" style="width:75px;margin:0;padding:6px 10px;"></label>
+      <button class="btn secondary" onclick="chargerSupabase()">🔄 Actualiser</button>
+    </div>
   </div>
   <div class="grid" style="margin-top:16px;">
     <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
@@ -25,6 +28,23 @@
 </main><script src="app.js"></script><script>
 if (typeof renderDirector === 'function') renderDirector();
 
+async function validerCommandeSupabase(id, codeAffilie, montant, btn) {
+  const taux = Number(document.getElementById('sbCommRate').value || 50);
+  if (!confirm(`Valider cette commande de ${montant} FCFA (commission ${taux}% pour ${codeAffilie}) ?`)) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Validation...';
+  try {
+    const resultat = await window.dbApproveOrder(id, codeAffilie, montant, taux);
+    alert(resultat);
+    await chargerSupabase();
+  } catch (err) {
+    alert('Erreur : ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '✅ Valider & Créditer';
+  }
+}
+
 async function chargerSupabase() {
   if (typeof window.dbLoadDirectorData !== 'function') {
     setTimeout(chargerSupabase, 300);
@@ -34,16 +54,29 @@ async function chargerSupabase() {
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
 
   document.getElementById('sbOrders').innerHTML = orders.length
-    ? orders.map(o => `<div style="border-bottom:1px solid #1e293b;padding:8px 0;">
-        <strong style="color:#fbbf24;">${o.product_name}</strong> — <b>${fmt(o.amount)}</b><br>
-        <small>👤 ${o.client_name} (${o.client_phone}) · 💳 ${o.payment_method} (Réf: ${o.tx_ref}) · 🔗 Parrain: ${o.affiliate_code}</small>
-      </div>`).join('')
+    ? orders.map(o => {
+        const estValidee = o.status === 'Validée';
+        const badge = estValidee
+          ? '<span style="background:rgba(16,185,129,0.2);color:#34d399;padding:3px 9px;border-radius:999px;font-size:0.8rem;font-weight:700;">✅ Validée</span>'
+          : `<button style="padding:6px 12px;font-size:0.85rem;background:#10b981;color:#090d16;" onclick="validerCommandeSupabase('${o.id}', '${String(o.affiliate_code || 'Direct').replace(/'/g, "\\'")}', ${Number(o.amount) || 0}, this)">✅ Valider & Créditer</button>`;
+
+        return `<div style="border-bottom:1px solid #1e293b;padding:10px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span><strong style="color:#fbbf24;">${o.product_name}</strong> — <b>${fmt(o.amount)}</b></span>
+            ${badge}
+          </div>
+          <small style="display:block;margin-top:4px;color:#94a3b8;">👤 ${o.client_name} (${o.client_phone}) · 💳 ${o.payment_method} (Réf: ${o.tx_ref}) · 🔗 Parrain: <b style="color:#fcd34d;">${o.affiliate_code}</b></small>
+        </div>`;
+      }).join('')
     : '<p>Aucune commande reçue en ligne pour le moment.</p>';
 
   document.getElementById('sbAffiliates').innerHTML = affiliates.length
-    ? affiliates.map(a => `<div style="border-bottom:1px solid #1e293b;padding:8px 0;">
-        <strong style="color:#34d399;">${a.name}</strong> — Code : <b style="color:#fbbf24;">${a.code}</b><br>
-        <small>📞 ${a.phone} · 🌍 ${a.country} · 📧 ${a.email}</small>
+    ? affiliates.map(a => `<div style="border-bottom:1px solid #1e293b;padding:10px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span><strong style="color:#34d399;">${a.name}</strong> — Code : <b style="color:#fbbf24;">${a.code}</b></span>
+          <span style="color:#fbbf24;font-weight:700;">Solde : ${fmt(a.balance)}</span>
+        </div>
+        <small style="display:block;margin-top:4px;color:#94a3b8;">📞 ${a.phone} · 🌍 ${a.country} · 📧 ${a.email}</small>
       </div>`).join('')
     : '<p>Aucun affilié inscrit en ligne pour le moment.</p>';
 }
