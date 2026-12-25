@@ -15,12 +15,21 @@
   }
   .linkbox input {
     flex: 1;
-    min-width: 240px;
+    min-width: 220px;
     margin: 0;
   }
   .btn-wa-share {
     background: linear-gradient(135deg, #25d366, #128c7e) !important;
     color: #ffffff !important;
+  }
+  .tx-row {
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 </style>
 </head>
@@ -39,8 +48,17 @@
 
 <main class="container">
   <div class="card">
-    <h1 id="hello">Mon espace partenaire</h1>
-    <p>Votre code affilié unique : <b id="code" style="color:#fbbf24;">—</b></p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 id="hello" style="margin-bottom:4px;">Mon espace partenaire</h1>
+        <p style="margin:0;">Votre code affilié unique : <b id="code" style="color:#fbbf24;font-size:1.15rem;">—</b></p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="switchCodeInput" placeholder="Entrer un code affilié..." style="width:185px;margin:0;padding:8px 12px;">
+        <button class="btn secondary" style="padding:8px 14px;" onclick="changerCodeAffilie()">Charger</button>
+      </div>
+    </div>
+
     <div class="linkbox">
       <input id="link" readonly placeholder="Chargement de votre lien...">
       <button class="btn" id="btnCopyLink" onclick="copierLienAffilie()">📋 Copier le lien</button>
@@ -48,53 +66,93 @@
     </div>
   </div>
 
-  <div class="stats" id="stats"></div>
-
   <div class="grid">
     <div class="card">
-      <h2>💰 Portefeuille</h2>
-      <p>Solde disponible : <b id="balance" style="color:#fbbf24;">0 FCFA</b></p>
-      <p>Commission totale : <b id="commission">0 FCFA</b></p>
+      <h2>💰 Portefeuille (En direct)</h2>
+      <p>Solde disponible : <b id="balance" style="color:#fbbf24;font-size:1.35rem;">0 FCFA</b></p>
+      <p>Commission totale cumulée : <b id="commission" style="color:#10b981;">0 FCFA</b></p>
       <button class="btn" onclick="demanderRetraitWhatsApp()">🏦 Demander un retrait</button>
     </div>
     <div class="card">
-      <h2>📊 Performances</h2>
-      <p id="performance">Partagez votre lien unique pour suivre vos clics et ventes.</p>
+      <h2>📊 Performances réseau</h2>
+      <p id="performance">Partagez votre lien unique pour suivre vos ventes en temps réel.</p>
       <a class="btn secondary" href="products.html">🛍️ Voir le catalogue à promouvoir</a>
     </div>
   </div>
 
   <div class="card">
-    <h2>🧾 Mes transactions</h2>
-    <div id="mytx">Aucune transaction enregistrée pour le moment.</div>
+    <h2>🧾 Ventes enregistrées via mon lien</h2>
+    <div id="mytx">Chargement de vos transactions...</div>
   </div>
 
   <div class="card">
     <h2>🏦 Mes retraits</h2>
-    <div id="mywd">Aucune demande de retrait pour le moment.</div>
+    <div id="mywd">Aucune demande de retrait enregistrée pour le moment.</div>
   </div>
 </main>
 
 <script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
 <script>
   if (typeof renderAffiliate === 'function') {
-    renderAffiliate();
+    try { renderAffiliate(); } catch (e) {}
   }
 
-  // Génère automatiquement un lien valide vers products.html si app.js n'en a pas mis
-  document.addEventListener('DOMContentLoaded', () => {
+  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+
+  function afficherLienPourCode(code) {
     const codeEl = document.getElementById('code');
     const linkEl = document.getElementById('link');
-    const code = (codeEl && codeEl.textContent && codeEl.textContent !== '—')
-      ? codeEl.textContent.trim()
-      : (localStorage.getItem('gac_affiliate_code') || 'GAC-VIP');
+    codeEl.textContent = code;
+    const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
+    linkEl.value = baseSite + '?ref=' + encodeURIComponent(code);
+  }
 
-    if (codeEl && codeEl.textContent === '—') codeEl.textContent = code;
-    if (linkEl && !linkEl.value) {
-      const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
-      linkEl.value = baseSite + '?ref=' + encodeURIComponent(code);
+  async function chargerEspaceSupabase(codeRecherche) {
+    const code = codeRecherche || localStorage.getItem('gac_affiliate_code') || document.getElementById('code').textContent.trim();
+    if (!code || code === '—') {
+      document.getElementById('mytx').innerHTML = '<p>Aucun code affilié détecté. <a href="register.html">Créez votre compte affilié</a> ou saisissez votre code en haut à droite.</p>';
+      return;
     }
-  });
+
+    afficherLienPourCode(code);
+
+    if (typeof window.dbLoadAffiliateData !== 'function') {
+      setTimeout(() => chargerEspaceSupabase(code), 300);
+      return;
+    }
+
+    const { affiliate, orders } = await window.dbLoadAffiliateData(code);
+
+    if (affiliate) {
+      document.getElementById('hello').textContent = 'Bienvenue, ' + affiliate.name;
+      document.getElementById('balance').textContent = fmt(affiliate.balance);
+      document.getElementById('commission').textContent = fmt(affiliate.commission);
+      localStorage.setItem('gac_affiliate_code', affiliate.code);
+    }
+
+    const validees = orders.filter(o => o.status === 'Validée').length;
+    document.getElementById('performance').innerHTML = `<strong>${orders.length}</strong> commande(s) générée(s) via votre lien, dont <strong style="color:#10b981;">${validees} validée(s)</strong> par la direction.`;
+
+    document.getElementById('mytx').innerHTML = orders.length
+      ? orders.map(o => {
+          const badge = o.status === 'Validée'
+            ? '<span style="color:#10b981;font-weight:700;">✅ Validée</span>'
+            : '<span style="color:#fbbf24;font-weight:600;">⏳ En attente</span>';
+          return `<div class="tx-row">
+            <div><strong style="color:#ffffff;">${o.product_name}</strong> · <small style="color:#94a3b8;">Client : ${o.client_name}</small></div>
+            <div><b>${fmt(o.amount)}</b> — ${badge}</div>
+          </div>`;
+        }).join('')
+      : '<p>Aucune vente enregistrée via votre lien pour le moment.</p>';
+  }
+
+  function changerCodeAffilie() {
+    const val = document.getElementById('switchCodeInput').value.trim();
+    if (!val) return alert('Entrez votre code affilié.');
+    localStorage.setItem('gac_affiliate_code', val);
+    chargerEspaceSupabase(val);
+  }
 
   function copierLienAffilie() {
     const linkEl = document.getElementById('link');
@@ -121,11 +179,13 @@
     const msg = encodeURIComponent(
       "🏦 *DEMANDE DE RETRAIT AFFILIÉ — GAC*\n" +
       "Code Affilié : " + code + "\n" +
-      "Solde affiché : " + solde + "\n" +
+      "Solde disponible : " + solde + "\n" +
       "Merci de valider mon retrait Mobile Money (Mixx by Yas / Flooz)."
     );
     window.open(['https:', '', 'wa.me', '22890024514?text=' + msg].join('/'), '_blank');
   }
+
+  document.addEventListener('DOMContentLoaded', () => chargerEspaceSupabase());
 </script>
 
 <div style="max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
