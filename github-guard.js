@@ -3,10 +3,8 @@ const SUPABASE_URL = ['https:', '', 'amzxfczapjxqamjdsvlq.supabase.co'].join('/'
 const SUPABASE_KEY = 'sb_publishable_9CvIV6ogY-56q-0yfw9Yfg_AKFwuHUz';
 const ADMIN_GITHUB_EMAIL = 'sethvandervelde@gmail.com';
 
-// Masque immédiatement la page tant que l'identité n'est pas vérifiée
 document.documentElement.style.display = 'none';
 
-// Déclare la déconnexion immédiatement au niveau global
 window.deconnexionAdmin = async function () {
   localStorage.clear();
   sessionStorage.clear();
@@ -45,10 +43,11 @@ async function verifierAccesAdmin() {
     document.documentElement.style.display = '';
 
     document.getElementById('btn-github-login').onclick = async () => {
-      const pageActuelle = window.location.origin + window.location.pathname;
+      // Mémorise la page exacte où l'admin voulait aller (ex: admin.html)
+      localStorage.setItem('gac_retour_admin', window.location.pathname);
       await supabase.auth.signInWithOAuth({
         provider: 'github',
-        options: { redirectTo: pageActuelle }
+        options: { redirectTo: window.location.origin + window.location.pathname }
       });
     };
   }
