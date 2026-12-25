@@ -48,15 +48,32 @@ window.dbSaveOrder = async function (commande) {
   }
 };
 
+// Enregistre une demande de retrait affilié dans Supabase
+window.dbRequestWithdrawal = async function (demande) {
+  const sb = await getSupabase();
+  const { error } = await sb.from('withdrawals').insert([{
+    affiliate_code: demande.code,
+    affiliate_name: demande.name,
+    phone: demande.phone,
+    payment_method: demande.method,
+    amount: Number(demande.amount) || 0,
+    status: 'En attente'
+  }]);
+  if (error) throw new Error(error.message);
+};
+
+// Charge toutes les données pour l'espace Directeur (commandes, affiliés et retraits)
 window.dbLoadDirectorData = async function () {
   const sb = await getSupabase();
-  const [resOrders, resAffiliates] = await Promise.all([
+  const [resOrders, resAffiliates, resWithdrawals] = await Promise.all([
     sb.from('orders').select('*').order('created_at', { ascending: false }),
-    sb.from('affiliates').select('*').order('created_at', { ascending: false })
+    sb.from('affiliates').select('*').order('created_at', { ascending: false }),
+    sb.from('withdrawals').select('*').order('created_at', { ascending: false })
   ]);
   return {
     orders: resOrders.data || [],
-    affiliates: resAffiliates.data || []
+    affiliates: resAffiliates.data || [],
+    withdrawals: resWithdrawals.data || []
   };
 };
 
@@ -77,7 +94,7 @@ window.dbApproveOrder = async function (orderId, affiliateCode, amount, ratePerc
     const { data: aff } = await sb
       .from('affiliates')
       .select('id, name, balance, commission')
-      .eq('code', affiliateCode)
+      .ilike('code', affiliateCode.trim())
       .maybeSingle();
 
     if (aff) {
@@ -99,19 +116,56 @@ window.dbApproveOrder = async function (orderId, affiliateCode, amount, ratePerc
 
   return msgCommission;
 };
-// Charge le profil en direct et les commandes parrainées d'un affilié
+
+// Valide un retrait et déduit automatiquement le montant du solde de l'affilié
+window.dbApproveWithdrawal = async function (withdrawalId, affiliateCode, amount) {
+  const sb = await getSupabase();
+
+  const { data: aff } = await sb
+    .from('affiliates')
+    .select('id, name, balance')
+    .ilike('code', String(affiliateCode || '').trim())
+    .maybeSingle();
+
+  if (aff) {
+    const soldeActuel = Number(aff.balance || 0);
+    const montantRetrait = Number(amount || 0);
+    if (soldeActuel < montantRetrait) {
+      throw new Error(`Solde insuffisant pour ${aff.name} (${soldeActuel.toLocaleString('fr-FR')} FCFA disponibles).`);
+    }
+    const nouveauSolde = soldeActuel - montantRetrait;
+    const { error: affErr } = await sb
+      .from('affiliates')
+      .update({ balance: nouveauSolde })
+      .eq('id', aff.id);
+    if (affErr) throw new Error(affErr.message);
+  }
+
+  const { error: wdErr } = await sb
+    .from('withdrawals')
+    .update({ status: 'Payé' })
+    .eq('id', withdrawalId);
+
+  if (wdErr) throw new Error(wdErr.message);
+
+  return `Retrait de ${Number(amount).toLocaleString('fr-FR')} FCFA validé et déduit du solde de ${aff ? aff.name : affiliateCode}.`;
+};
+
+// Charge le profil, les ventes et les retraits d'un affilié
 window.dbLoadAffiliateData = async function (codeAffilie) {
   const sb = await getSupabase();
   const cleanCode = String(codeAffilie || '').trim();
-  if (!cleanCode) return { affiliate: null, orders: [] };
+  if (!cleanCode) return { affiliate: null, orders: [], withdrawals: [] };
 
-  const [resAff, resOrders] = await Promise.all([
+  const [resAff, resOrders, resWithdrawals] = await Promise.all([
     sb.from('affiliates').select('*').ilike('code', cleanCode).maybeSingle(),
-    sb.from('orders').select('*').ilike('affiliate_code', cleanCode).order('created_at', { ascending: false })
+    sb.from('orders').select('*').ilike('affiliate_code', cleanCode).order('created_at', { ascending: false }),
+    sb.from('withdrawals').select('*').ilike('affiliate_code', cleanCode).order('created_at', { ascending: false })
   ]);
 
   return {
     affiliate: resAff.data || null,
-    orders: resOrders.data || []
+    orders: resOrders.data || [],
+    withdrawals: resWithdrawals.data || []
   };
 };
