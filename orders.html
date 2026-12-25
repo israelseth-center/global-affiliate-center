@@ -45,7 +45,7 @@
 <main class="container">
   <div class="card">
     <h1>🛍️ Finaliser votre commande</h1>
-    <p>Effectuez votre dépôt Mobile Money puis validez le formulaire pour envoyer votre preuve directement sur WhatsApp.</p>
+    <p>Effectuez votre dépôt Mobile Money puis validez le formulaire pour enregistrer votre commande et envoyer la preuve sur WhatsApp.</p>
 
     <div class="pay-box">
       <div><strong>Instructions de paiement (Togo) :</strong></div>
@@ -79,21 +79,27 @@
       <label for="refAffiliate"><strong>Code ou lien de l'affilié (facultatif)</strong></label>
       <input type="text" id="refAffiliate" placeholder="Laissez vide si aucun parrain">
 
-      <button type="submit" style="width:100%;font-size:1.05rem;">📲 Envoyer la preuve sur WhatsApp</button>
+      <button type="submit" id="btnSubmitOrder" style="width:100%;font-size:1.05rem;">📲 Enregistrer & envoyer la preuve sur WhatsApp</button>
     </form>
   </div>
 </main>
 
 <script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
 <script>
-  // Pré-remplit automatiquement le code affilié ou le produit s'ils sont dans l'URL
   const params = new URLSearchParams(window.location.search);
+  const savedRef = localStorage.getItem('gac_active_ref');
   if (params.get('ref')) document.getElementById('refAffiliate').value = params.get('ref');
+  else if (savedRef) document.getElementById('refAffiliate').value = savedRef;
+
   if (params.get('product')) document.getElementById('productSelect').value = params.get('product');
   if (params.get('price')) document.getElementById('amountPaid').value = params.get('price');
 
-  document.getElementById('gacOrderForm').addEventListener('submit', function(e) {
+  document.getElementById('gacOrderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+    const btn = document.getElementById('btnSubmitOrder');
+    btn.disabled = true;
+    btn.textContent = 'Enregistrement de la commande...';
 
     const nom = document.getElementById('clientName').value.trim();
     const tel = document.getElementById('clientPhone').value.trim();
@@ -101,13 +107,17 @@
     const montant = document.getElementById('amountPaid').value.trim();
     const methode = document.getElementById('payMethod').value;
     const refTx = document.getElementById('txRef').value.trim();
-    const affilie = document.getElementById('refAffiliate').value.trim() || 'Direct (aucun)';
+    const affilie = document.getElementById('refAffiliate').value.trim() || 'Direct';
 
-    // Enregistre aussi localement si la fonction existe dans app.js
     if (typeof saveOrder === 'function') {
       try {
         saveOrder({ nom, tel, produit, montant, methode, refTx, affilie, date: new Date().toISOString() });
       } catch (err) {}
+    }
+
+    // Enregistrement distant dans Supabase
+    if (typeof window.dbSaveOrder === 'function') {
+      await window.dbSaveOrder({ nom, tel, produit, montant, methode, refTx, affilie });
     }
 
     const texte = [
@@ -125,6 +135,8 @@
     ].join("\n");
 
     const whatsappUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texte)].join('/');
+    btn.disabled = false;
+    btn.textContent = '📲 Enregistrer & envoyer la preuve sur WhatsApp';
     window.open(whatsappUrl, '_blank');
   });
 </script>
