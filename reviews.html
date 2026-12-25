@@ -1,16 +1,91 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avis — GAC</title><link rel="stylesheet" href="styles.css"></head>
-<body><header><div class="brand">GAC <span>Avis produits</span></div><nav><a href="products.html">Produits</a><a href="orders.html">Commander</a></nav></header>
-<main class="container"><div class="card"><h1>⭐ Avis et évaluations</h1><form id="review" class="formgrid"><select name="product" id="rp"></select><input name="name" placeholder="Votre nom" required><select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea name="comment" placeholder="Votre avis" required></textarea><button class="btn">Publier</button></form></div><div id="reviews"></div></main>
-<script src="app.js"></script><script>
-document.getElementById('rp').innerHTML=getProducts().map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-function rr(){document.getElementById('reviews').innerHTML=getReviews().map(r=>`<div class="card"><b>${r.name}</b> — ${'⭐'.repeat(r.rating)}<p>${r.comment}</p><small>${r.product}</small></div>`).join('')||'<p>Aucun avis.</p>'}
-document.getElementById('review').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),p=getProducts().find(x=>x.id===f.get('product'));saveReviews([...getReviews(),{name:f.get('name'),rating:Number(f.get('rating')),comment:f.get('comment'),product:p?.name||'',date:new Date().toISOString()}]);e.target.reset();rr()});rr();
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avis — GAC</title><link rel="stylesheet" href="styles.css"><style>
+  .review-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .review-prod { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fcd34d; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+</style></head>
+<body>
+<header>
+  <div class="brand">GAC <span>Avis produits</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commander</a>
+    <a href="affiliate.html">Affilié</a>
+    <a href="support.html">Support</a>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="card">
+    <h1>⭐ Avis et évaluations clients</h1>
+    <p>Partagez votre expérience avec nos produits et formations Global Affiliate Center.</p>
+    <form id="review" class="formgrid">
+      <select name="product" id="rp"></select>
+      <input name="name" placeholder="Votre nom complet" required>
+      <select name="rating">
+        <option value="5">⭐⭐⭐⭐⭐ (5/5 — Excellent)</option>
+        <option value="4">⭐⭐⭐⭐ (4/5 — Très bien)</option>
+        <option value="3">⭐⭐⭐ (3/5 — Bien)</option>
+        <option value="2">⭐⭐ (2/5 — Moyen)</option>
+        <option value="1">⭐ (1/5 — À améliorer)</option>
+      </select>
+      <textarea name="comment" rows="3" placeholder="Écrivez votre avis ici..." required></textarea>
+      <button class="btn" type="submit">✨ Publier mon avis</button>
+    </form>
+  </div>
+
+  <div id="reviews"></div>
+</main>
+
+<script src="app.js"></script>
+<script>
+  const safe = (str) => (typeof esc === 'function') ? esc(str) : String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const prods = (typeof getProducts === 'function') ? (getProducts() || []) : [];
+
+  document.getElementById('rp').innerHTML = prods.length
+    ? prods.map(p => `<option value="${safe(p.id)}">${safe(p.name)}</option>`).join('')
+    : '<option value="general">Global Affiliate Center (Général)</option>';
+
+  function rr() {
+    const list = (typeof getReviews === 'function') ? (getReviews() || []) : [];
+    document.getElementById('reviews').innerHTML = list.length
+      ? list.slice().reverse().map(r => `
+          <div class="card">
+            <div class="review-meta">
+              <strong style="color:#ffffff;font-size:1.05rem;">${safe(r.name)}</strong>
+              <span>${'⭐'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)))}</span>
+            </div>
+            <p style="color:#e2e8f0;margin-bottom:10px;">${safe(r.comment)}</p>
+            ${r.product ? `<span class="review-prod">📦 ${safe(r.product)}</span>` : ''}
+          </div>
+        `).join('')
+      : '<div class="card"><p>Aucun avis publié pour le moment. Soyez le premier à donner votre retour !</p></div>';
+  }
+
+  document.getElementById('review').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const p = prods.find(x => String(x.id) === String(f.get('product')));
+    const actuel = (typeof getReviews === 'function') ? (getReviews() || []) : [];
+    if (typeof saveReviews === 'function') {
+      saveReviews([...actuel, {
+        name: f.get('name').trim(),
+        rating: Number(f.get('rating')),
+        comment: f.get('comment').trim(),
+        product: p ? p.name : 'Global Affiliate Center',
+        date: new Date().toISOString()
+      }]);
+    }
+    e.target.reset();
+    rr();
+  });
+
+  rr();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
