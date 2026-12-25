@@ -46,11 +46,17 @@
 <div class="admin-only" style="text-align:center;padding:18px"><a href="production-v12.html">🏭 Centre de production GAC V12</a></div>
 
 <script>
-  if (window.location.search.includes('admin=1')) {
+  // Relais automatique vers la page admin demandée après connexion GitHub
+  if ((window.location.hash.includes('access_token') || window.location.search.includes('code=')) && localStorage.getItem('gac_retour_admin')) {
+    const cible = localStorage.getItem('gac_retour_admin');
+    localStorage.removeItem('gac_retour_admin');
+    sessionStorage.setItem('gac_admin_mode', '1');
+    window.location.replace(cible + window.location.search + window.location.hash);
+  }
+
+  if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_admin_mode') === '1') {
     document.body.classList.add('show-admin');
     sessionStorage.setItem('gac_admin_mode', '1');
-  } else if (sessionStorage.getItem('gac_admin_mode') === '1') {
-    document.body.classList.add('show-admin');
   }
 </script>
 </body></html>
