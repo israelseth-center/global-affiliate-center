@@ -1,9 +1,9 @@
 {
-  "name": "GAC — Global Affiliate Center V7",
-  "short_name": "GAC",
+  "name": "GAC — Global Affiliate Center",
+  "short_name": "GAC VIP",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#111827",
-  "description": "Plateforme d'affiliation et de commerce GAC"
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "description": "Plateforme VIP d'affiliation et de commerce GAC"
 }
