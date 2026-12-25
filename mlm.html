@@ -1,8 +1,18 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Parrainage MLM</title><link rel="stylesheet" href="styles.css"></head>
-<body><main class="container"><h1>🌐 Parrainage à plusieurs niveaux</h1><p>Les commissions sont calculées automatiquement lors d'un paiement confirmé.</p>
-<section class="card"><h2>Barème</h2><p>Niveau 1 : 100% de la commission directe · Niveau 2 : 3% de la commission directe · Niveau 3 : 1% de la commission directe.</p></section>
-<section class="card"><h2>Réseau des affiliés</h2><div id="list"></div></section></main><script src="app.js"></script><script>
-const A=get(K.affiliates);list.innerHTML=A.map(a=>`<div class="card"><b>${esc(a.name)}</b><p>Code : ${esc(a.code)} · Niveau : ${a.level} · Parrain : ${esc(a.parentCode||'Aucun')} · Solde : ${money(a.balance)}</p><p>Lien : <code>${location.origin+location.pathname.replace(/[^/]*$/,'')}orders.html?ref=${encodeURIComponent(a.code)}</code></p></div>`).join('');
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Parrainage MLM</title><link rel="stylesheet" href="styles.css"><style>
+  .mlm-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px;}
+  .tier-box{background:#0b1120;border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:16px;text-align:center;}
+  .tier-rate{font-size:1.6rem;font-weight:800;color:#fbbf24;display:block;margin:4px 0;}
+  code{background:#090d16;color:#fcd34d;padding:4px 8px;border-radius:6px;border:1px solid rgba(245,158,11,0.25);word-break:break-all;display:inline-block;margin-top:4px;}
+</style></head>
+<body><header><div class="brand">GAC <span>Réseau MLM</span></div><nav><a href="index.html">Accueil</a><a href="products.html">Produits</a><a href="orders.html">Commander</a><a href="affiliate.html">Espace Affilié</a><a href="support.html">Support</a></nav></header><main class="container"><h1>🌐 Parrainage à plusieurs niveaux</h1><p>Les commissions sont calculées automatiquement lors d'un paiement confirmé.</p>
+<section class="card"><h2>🏆 Barème des commissions réseau</h2>
+<div class="mlm-tiers">
+  <div class="tier-box"><small>NIVEAU 1 (Direct)</small><span class="tier-rate">100 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
+  <div class="tier-box"><small>NIVEAU 2 (Filleuls)</small><span class="tier-rate">3 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
+  <div class="tier-box"><small>NIVEAU 3 (Sous-réseau)</small><span class="tier-rate">1 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
+</div></section>
+<section class="card"><h2>👥 Réseau des affiliés</h2><div id="list"></div></section></main><script src="app.js"></script><script>
+const A=get(K.affiliates)||[];list.innerHTML=A.length?A.map(a=>`<div class="card" style="background:#0b1120;margin-bottom:12px;"><b>${esc(a.name)}</b><p>Code : <strong style="color:#fbbf24;">${esc(a.code)}</strong> · Niveau : ${a.level} · Parrain : ${esc(a.parentCode||'Aucun')} · Solde : <strong style="color:#10b981;">${money(a.balance)}</strong></p><p style="margin-bottom:0;">Lien : <code>${location.origin+location.pathname.replace(/[^/]*$/,'')}orders.html?ref=${encodeURIComponent(a.code)}</code></p></div>`).join(''):'<p>Aucun affilié enregistré dans le réseau pour le moment. <a href="register.html">Créer le premier compte affilié →</a></p>';
 </script>
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
