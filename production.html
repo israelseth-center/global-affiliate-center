@@ -5,13 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GAC — Mise en production</title>
 <link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
+<style>
+  ul { margin: 10px 0 18px 20px; color: #cbd5e1; }
+  li { margin-bottom: 6px; }
+  h2 { margin-top: 22px; color: #fcd34d; }
+  .notice {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 4px solid #f59e0b;
+    padding: 14px 16px;
+    border-radius: 10px;
+    color: #fde68a;
+    margin-top: 20px;
+  }
+</style>
 </head>
 <body>
+<header>
+  <div class="brand">GAC <span>Mise en production</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="production-v12.html">Production V12</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button>
+  </nav>
+</header>
+
 <main class="container">
 <section class="card">
 <h1>GAC — Mise en production</h1>
-<p><strong>Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
-<p><strong>Slogan :</strong> L’avenir de l’affiliation commence ici.</p>
+<p><strong style="color:#fcd34d;">Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
+<p><strong style="color:#fcd34d;">Slogan :</strong> L’avenir de l’affiliation commence ici.</p>
 <h2>Architecture de sécurité</h2>
 <ul>
 <li>Authentification côté serveur et mots de passe hachés.</li>
@@ -20,7 +46,7 @@
 </ul>
 <h2>Paiements</h2>
 <ul>
-<li>Connecteur TMoney/Flooz prévu côté serveur.</li>
+<li>Connecteur Mixx by Yas / Flooz prévu côté serveur.</li>
 <li>Vérification serveur du statut de paiement avant validation d'une commande.</li>
 <li>Les clés secrètes ne doivent jamais être placées dans le navigateur.</li>
 </ul>
@@ -57,8 +83,15 @@
 <li>Permissions et sécurité.</li>
 <li>Factures, notifications et sauvegardes.</li>
 </ul>
-<div class="notice"><strong>Important :</strong> cette version contient la structure et les écrans nécessaires, mais un vrai paiement TMoney/Flooz, l'envoi réel de SMS/email et une base de données distante nécessitent les comptes/API et identifiants du fournisseur. Ils ne sont pas inventés ni intégrés comme de fausses connexions.</div>
+<div class="notice"><strong>Important :</strong> cette version contient la structure et les écrans nécessaires, mais un vrai paiement automatique Mixx by Yas / Flooz, l'envoi réel de SMS/email et une base de données distante nécessitent les comptes/API et identifiants du fournisseur. Ils ne sont pas inventés ni intégrés comme de fausses connexions.</div>
 </section>
 </main>
+
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
 </body>
 </html>
