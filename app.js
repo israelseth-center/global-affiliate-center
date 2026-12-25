@@ -142,3 +142,19 @@ function init(){
   const s=get(K.settings)[0]||{}; document.documentElement.lang=s.language==="en"?"en":"fr";
 }
 document.addEventListener("DOMContentLoaded",init);
+// Injection automatique du bouton flottant WhatsApp sur toutes les pages
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.querySelector('.gac-whatsapp-float')) return;
+
+  const numeroWhatsApp = '22890024514';
+  const messageAccueil = encodeURIComponent("Bonjour GAC ! J'ai besoin d'informations concernant la plateforme d'affiliation ou une commande.");
+
+  const btnWa = document.createElement('a');
+  btnWa.className = 'gac-whatsapp-float';
+  btnWa.href = ['https:', '', 'wa.me', numeroWhatsApp + '?text=' + messageAccueil].join('/');
+  btnWa.target = '_blank';
+  btnWa.rel = 'noopener noreferrer';
+  btnWa.innerHTML = '<span>💬 Support WhatsApp</span>';
+
+  document.body.appendChild(btnWa);
+});
