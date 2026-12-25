@@ -1,11 +1,138 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Espace affilié — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"></head>
-<body><header><div class="brand">GAC <span>Espace affilié</span></div><nav><a href="products.html">Produits</a><a href="director.html">Directeur</a></nav></header>
-<main class="container"><div class="card"><h1 id="hello">Mon espace</h1><p>Code affilié : <b id="code">—</b></p><div class="linkbox"><input id="link" readonly><button class="btn" onclick="copyAffiliateLink()">Copier</button></div></div>
-<div class="stats" id="stats"></div><div class="grid">
-<div class="card"><h2>💰 Portefeuille</h2><p>Solde disponible : <b id="balance">0 FCFA</b></p><p>Commission totale : <b id="commission">0 FCFA</b></p><button class="btn" onclick="requestWithdrawal()">Demander un retrait</button></div>
-<div class="card"><h2>📊 Performances</h2><p id="performance"></p><a class="btn secondary" href="products.html">Partager un produit</a></div>
-</div><div class="card"><h2>🧾 Mes transactions</h2><div id="mytx"></div></div><div class="card"><h2>🏦 Mes retraits</h2><div id="mywd"></div></div>
-</main><script src="app.js"></script><script>renderAffiliate();</script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace affilié — GAC</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<style>
+  .linkbox {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .linkbox input {
+    flex: 1;
+    min-width: 240px;
+    margin: 0;
+  }
+  .btn-wa-share {
+    background: linear-gradient(135deg, #25d366, #128c7e) !important;
+    color: #ffffff !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">GAC <span>Espace affilié</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commander</a>
+    <a href="mlm.html">Réseau MLM</a>
+    <a href="support.html">Support</a>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="card">
+    <h1 id="hello">Mon espace partenaire</h1>
+    <p>Votre code affilié unique : <b id="code" style="color:#fbbf24;">—</b></p>
+    <div class="linkbox">
+      <input id="link" readonly placeholder="Chargement de votre lien...">
+      <button class="btn" id="btnCopyLink" onclick="copierLienAffilie()">📋 Copier le lien</button>
+      <button class="btn btn-wa-share" onclick="partagerSurWhatsApp()">📲 Partager sur WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>💰 Portefeuille</h2>
+      <p>Solde disponible : <b id="balance" style="color:#fbbf24;">0 FCFA</b></p>
+      <p>Commission totale : <b id="commission">0 FCFA</b></p>
+      <button class="btn" onclick="demanderRetraitWhatsApp()">🏦 Demander un retrait</button>
+    </div>
+    <div class="card">
+      <h2>📊 Performances</h2>
+      <p id="performance">Partagez votre lien unique pour suivre vos clics et ventes.</p>
+      <a class="btn secondary" href="products.html">🛍️ Voir le catalogue à promouvoir</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧾 Mes transactions</h2>
+    <div id="mytx">Aucune transaction enregistrée pour le moment.</div>
+  </div>
+
+  <div class="card">
+    <h2>🏦 Mes retraits</h2>
+    <div id="mywd">Aucune demande de retrait pour le moment.</div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+  if (typeof renderAffiliate === 'function') {
+    renderAffiliate();
+  }
+
+  // Génère automatiquement un lien valide vers products.html si app.js n'en a pas mis
+  document.addEventListener('DOMContentLoaded', () => {
+    const codeEl = document.getElementById('code');
+    const linkEl = document.getElementById('link');
+    const code = (codeEl && codeEl.textContent && codeEl.textContent !== '—')
+      ? codeEl.textContent.trim()
+      : (localStorage.getItem('gac_affiliate_code') || 'GAC-VIP');
+
+    if (codeEl && codeEl.textContent === '—') codeEl.textContent = code;
+    if (linkEl && !linkEl.value) {
+      const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
+      linkEl.value = baseSite + '?ref=' + encodeURIComponent(code);
+    }
+  });
+
+  function copierLienAffilie() {
+    const linkEl = document.getElementById('link');
+    if (!linkEl || !linkEl.value) return;
+    navigator.clipboard.writeText(linkEl.value).then(() => {
+      const btn = document.getElementById('btnCopyLink');
+      btn.textContent = '✅ Lien copié !';
+      setTimeout(() => { btn.textContent = '📋 Copier le lien'; }, 2500);
+    });
+  }
+
+  function partagerSurWhatsApp() {
+    const lien = document.getElementById('link').value;
+    const msg = encodeURIComponent("Découvrez les offres et formations de Global Affiliate Center ici : " + lien);
+    window.open(['https:', '', 'wa.me', '?text=' + msg].join('/'), '_blank');
+  }
+
+  function demanderRetraitWhatsApp() {
+    if (typeof requestWithdrawal === 'function') {
+      try { requestWithdrawal(); } catch (e) {}
+    }
+    const code = document.getElementById('code').textContent.trim();
+    const solde = document.getElementById('balance').textContent.trim();
+    const msg = encodeURIComponent(
+      "🏦 *DEMANDE DE RETRAIT AFFILIÉ — GAC*\n" +
+      "Code Affilié : " + code + "\n" +
+      "Solde affiché : " + solde + "\n" +
+      "Merci de valider mon retrait Mobile Money (Mixx by Yas / Flooz)."
+    );
+    window.open(['https:', '', 'wa.me', '22890024514?text=' + msg].join('/'), '_blank');
+  }
+</script>
+
+<div style="max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+  <a href="mlm.html">🌐 Réseau MLM</a>
+  <a href="help_legal.html">🆘 Aide & règles</a>
+</div>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
@@ -13,4 +140,5 @@
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
 
-</body></html>
+</body>
+</html>
