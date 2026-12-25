@@ -158,3 +158,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.body.appendChild(btnWa);
 });
+// Liaison automatique des boutons "Commander" de products.html vers orders.html
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.location.pathname.includes('products.html')) return;
+
+  // Récupère et mémorise le code parrain (?ref=...) s'il est présent dans l'URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const refUrl = urlParams.get('ref');
+  if (refUrl) localStorage.setItem('gac_active_ref', refUrl);
+  const refCode = refUrl || localStorage.getItem('gac_active_ref') || '';
+
+  const lierBoutonsProduits = () => {
+    document.querySelectorAll('.card').forEach((carte) => {
+      const bouton = carte.querySelector('a, button');
+      if (!bouton || bouton.dataset.gacLinked) return;
+
+      const texteBtn = bouton.textContent.toLowerCase();
+      if (!texteBtn.includes('commander') && !texteBtn.includes('acheter') && !texteBtn.includes('choisir')) return;
+
+      // Extrait le nom du produit (premier titre h2, h3 ou strong)
+      const titreEl = carte.querySelector('h2, h3, h4, strong');
+      const nomProduit = titreEl ? titreEl.textContent.trim() : 'Produit GAC';
+
+      // Extrait le montant en chiffres (ex: "5 000 FCFA" -> "5000")
+      const matchPrix = carte.textContent.match(/(\d[\d\s.,]*)\s*(FCFA|CFA|F)/i);
+      const prixProduit = matchPrix ? matchPrix[1].replace(/[\s.,]/g, '') : '';
+
+      const params = new URLSearchParams();
+      params.set('product', nomProduit);
+      if (prixProduit) params.set('price', prixProduit);
+      if (refCode) params.set('ref', refCode);
+
+      const lienCommande = 'orders.html?' + params.toString();
+
+      if (bouton.tagName === 'A') {
+        bouton.href = lienCommande;
+      } else {
+        bouton.onclick = (e) => {
+          e.preventDefault();
+          window.location.href = lienCommande;
+        };
+      }
+      bouton.dataset.gacLinked = '1';
+    });
+  };
+
+  lierBoutonsProduits();
+  // Relance après 400ms au cas où les produits sont générés dynamiquement par app.js
+  setTimeout(lierBoutonsProduits, 400);
+});
