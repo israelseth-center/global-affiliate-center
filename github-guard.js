@@ -22,35 +22,45 @@ async function verifierAccesAdmin() {
     window.location.replace('index.html');
   };
 
+  // Attend que Supabase termine l'échange du code OAuth dans l'URL
   const { data: { session } } = await supabase.auth.getSession();
 
   if (session && session.user && session.user.email === ADMIN_GITHUB_EMAIL) {
+    sessionStorage.setItem('gac_admin_mode', '1');
     document.documentElement.style.display = '';
-  } else {
-    if (session) {
-      await supabase.auth.signOut();
-    }
-
-    document.body.innerHTML = `
-      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f8fafc;text-align:center;padding:20px;">
-        <h2 style="margin-bottom:10px;color:#0f172a;">Accès Administrateur Restreint</h2>
-        <p style="margin-bottom:24px;color:#475569;">Veuillez vous authentifier avec le compte GitHub autorisé.</p>
-        <button id="btn-github-login" style="padding:12px 24px;font-size:16px;font-weight:bold;background:#24292e;color:#ffffff;border:none;border-radius:8px;cursor:pointer;">
-          Se connecter avec GitHub
-        </button>
-      </div>
-    `;
-    document.documentElement.style.display = '';
-
-    document.getElementById('btn-github-login').onclick = async () => {
-      // Mémorise la page exacte où l'admin voulait aller (ex: admin.html)
-      localStorage.setItem('gac_retour_admin', window.location.pathname);
-      await supabase.auth.signInWithOAuth({
-        provider: 'github',
-        options: { redirectTo: window.location.origin + window.location.pathname }
-      });
-    };
+    return;
   }
+
+  // Écoute le moment exact où GitHub valide la connexion
+  supabase.auth.onAuthStateChange(async (event, newSession) => {
+    if (newSession && newSession.user && newSession.user.email === ADMIN_GITHUB_EMAIL) {
+      sessionStorage.setItem('gac_admin_mode', '1');
+      document.documentElement.style.display = '';
+    }
+  });
+
+  if (session) {
+    await supabase.auth.signOut();
+  }
+
+  document.body.innerHTML = `
+    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f8fafc;text-align:center;padding:20px;">
+      <h2 style="margin-bottom:10px;color:#0f172a;">Accès Administrateur Restreint</h2>
+      <p style="margin-bottom:24px;color:#475569;">Veuillez vous authentifier avec le compte GitHub autorisé.</p>
+      <button id="btn-github-login" style="padding:12px 24px;font-size:16px;font-weight:bold;background:#24292e;color:#ffffff;border:none;border-radius:8px;cursor:pointer;">
+        Se connecter avec GitHub
+      </button>
+    </div>
+  `;
+  document.documentElement.style.display = '';
+
+  document.getElementById('btn-github-login').onclick = async () => {
+    localStorage.setItem('gac_retour_admin', window.location.pathname);
+    await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+  };
 }
 
 verifierAccesAdmin();
