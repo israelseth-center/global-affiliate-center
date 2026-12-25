@@ -71,8 +71,21 @@
       <h2>💰 Portefeuille (En direct)</h2>
       <p>Solde disponible : <b id="balance" style="color:#fbbf24;font-size:1.35rem;">0 FCFA</b></p>
       <p>Commission totale cumulée : <b id="commission" style="color:#10b981;">0 FCFA</b></p>
-      <button class="btn" onclick="demanderRetraitWhatsApp()">🏦 Demander un retrait</button>
+
+      <form id="wdForm" style="margin-top:14px;border-top:1px solid #1e293b;padding-top:14px;">
+        <label style="font-size:0.9rem;color:#cbd5e1;">Montant à retirer (FCFA) :</label>
+        <input type="number" id="wdAmount" placeholder="Ex: 5000" min="500" required>
+        <label style="font-size:0.9rem;color:#cbd5e1;">Opérateur Mobile Money :</label>
+        <select id="wdMethod">
+          <option value="Mixx by Yas">📱 Mixx by Yas</option>
+          <option value="Flooz">📲 Flooz</option>
+        </select>
+        <label style="font-size:0.9rem;color:#cbd5e1;">Numéro de réception :</label>
+        <input type="tel" id="wdPhone" placeholder="Ex: 90 00 00 00" required>
+        <button class="btn" id="btnWdSubmit" type="submit" style="width:100%;">🏦 Demander le retrait</button>
+      </form>
     </div>
+
     <div class="card">
       <h2>📊 Performances réseau</h2>
       <p id="performance">Partagez votre lien unique pour suivre vos ventes en temps réel.</p>
@@ -86,8 +99,8 @@
   </div>
 
   <div class="card">
-    <h2>🏦 Mes retraits</h2>
-    <div id="mywd">Aucune demande de retrait enregistrée pour le moment.</div>
+    <h2>🏦 Historique de mes retraits</h2>
+    <div id="mywd">Chargement de vos retraits...</div>
   </div>
 </main>
 
@@ -98,6 +111,7 @@
     try { renderAffiliate(); } catch (e) {}
   }
 
+  let currentAffiliateObj = null;
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
 
   function afficherLienPourCode(code) {
@@ -112,6 +126,7 @@
     const code = codeRecherche || localStorage.getItem('gac_affiliate_code') || document.getElementById('code').textContent.trim();
     if (!code || code === '—') {
       document.getElementById('mytx').innerHTML = '<p>Aucun code affilié détecté. <a href="register.html">Créez votre compte affilié</a> ou saisissez votre code en haut à droite.</p>';
+      document.getElementById('mywd').innerHTML = '<p>Aucun retrait enregistré.</p>';
       return;
     }
 
@@ -122,12 +137,16 @@
       return;
     }
 
-    const { affiliate, orders } = await window.dbLoadAffiliateData(code);
+    const { affiliate, orders, withdrawals } = await window.dbLoadAffiliateData(code);
+    currentAffiliateObj = affiliate;
 
     if (affiliate) {
       document.getElementById('hello').textContent = 'Bienvenue, ' + affiliate.name;
       document.getElementById('balance').textContent = fmt(affiliate.balance);
       document.getElementById('commission').textContent = fmt(affiliate.commission);
+      if (affiliate.phone && !document.getElementById('wdPhone').value) {
+        document.getElementById('wdPhone').value = affiliate.phone;
+      }
       localStorage.setItem('gac_affiliate_code', affiliate.code);
     }
 
@@ -145,7 +164,68 @@
           </div>`;
         }).join('')
       : '<p>Aucune vente enregistrée via votre lien pour le moment.</p>';
+
+    document.getElementById('mywd').innerHTML = withdrawals.length
+      ? withdrawals.map(w => {
+          const badge = w.status === 'Payé'
+            ? '<span style="color:#10b981;font-weight:700;">✅ Payé</span>'
+            : '<span style="color:#fbbf24;font-weight:600;">⏳ En attente</span>';
+          return `<div class="tx-row">
+            <div><strong style="color:#ffffff;">${fmt(w.amount)}</strong> · <small style="color:#94a3b8;">${w.payment_method} (${w.phone})</small></div>
+            <div>${badge}</div>
+          </div>`;
+        }).join('')
+      : '<p>Aucune demande de retrait enregistrée pour le moment.</p>';
   }
+
+  document.getElementById('wdForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const code = document.getElementById('code').textContent.trim();
+    if (!code || code === '—') return alert('Veuillez d’abord charger votre code affilié.');
+
+    const montant = Number(document.getElementById('wdAmount').value);
+    const methode = document.getElementById('wdMethod').value;
+    const tel = document.getElementById('wdPhone').value.trim();
+    const soldeDispo = currentAffiliateObj ? Number(currentAffiliateObj.balance || 0) : 0;
+
+    if (currentAffiliateObj && montant > soldeDispo) {
+      return alert(`Solde insuffisant. Votre solde disponible est de ${fmt(soldeDispo)}.`);
+    }
+
+    const btn = document.getElementById('btnWdSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Envoi de la demande...';
+
+    try {
+      const nomAffilie = currentAffiliateObj ? currentAffiliateObj.name : code;
+      if (typeof window.dbRequestWithdrawal === 'function') {
+        await window.dbRequestWithdrawal({
+          code: code,
+          name: nomAffilie,
+          phone: tel,
+          method: methode,
+          amount: montant
+        });
+      }
+
+      const msg = encodeURIComponent(
+        "🏦 *DEMANDE DE RETRAIT AFFILIÉ — GAC*\n" +
+        "👤 *Affilié :* " + nomAffilie + " (" + code + ")\n" +
+        "💰 *Montant :* " + fmt(montant) + "\n" +
+        "💳 *Opérateur :* " + methode + "\n" +
+        "📞 *Numéro :* " + tel
+      );
+      window.open(['https:', '', 'wa.me', '22890024514?text=' + msg].join('/'), '_blank');
+
+      document.getElementById('wdAmount').value = '';
+      await chargerEspaceSupabase(code);
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🏦 Demander le retrait';
+    }
+  });
 
   function changerCodeAffilie() {
     const val = document.getElementById('switchCodeInput').value.trim();
@@ -167,38 +247,3 @@
   function partagerSurWhatsApp() {
     const lien = document.getElementById('link').value;
     const msg = encodeURIComponent("Découvrez les offres et formations de Global Affiliate Center ici : " + lien);
-    window.open(['https:', '', 'wa.me', '?text=' + msg].join('/'), '_blank');
-  }
-
-  function demanderRetraitWhatsApp() {
-    if (typeof requestWithdrawal === 'function') {
-      try { requestWithdrawal(); } catch (e) {}
-    }
-    const code = document.getElementById('code').textContent.trim();
-    const solde = document.getElementById('balance').textContent.trim();
-    const msg = encodeURIComponent(
-      "🏦 *DEMANDE DE RETRAIT AFFILIÉ — GAC*\n" +
-      "Code Affilié : " + code + "\n" +
-      "Solde disponible : " + solde + "\n" +
-      "Merci de valider mon retrait Mobile Money (Mixx by Yas / Flooz)."
-    );
-    window.open(['https:', '', 'wa.me', '22890024514?text=' + msg].join('/'), '_blank');
-  }
-
-  document.addEventListener('DOMContentLoaded', () => chargerEspaceSupabase());
-</script>
-
-<div style="max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-  <a href="mlm.html">🌐 Réseau MLM</a>
-  <a href="help_legal.html">🆘 Aide & règles</a>
-</div>
-
-<footer class="gac-footer">
-  <div><strong>GAC — Global Affiliate Center</strong></div>
-  <div>L’avenir de l’affiliation commence ici.</div>
-  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
-  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
-</footer>
-
-</body>
-</html>
