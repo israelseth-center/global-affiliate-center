@@ -1,174 +1,140 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Commande</title><link rel="stylesheet" href="styles.css">
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commander — GAC Global Affiliate Center</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
 <style>
-  .admin-only { display: none; }
-  body.show-admin .admin-only { display: inline-block; }
-  .pay-box { margin: 12px 0; padding: 12px; background: #f4f6f8; border-left: 4px solid #0d6efd; border-radius: 6px; color: #111; }
+  .pay-box {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+  .pay-box strong { color: #fcd34d; }
+  .pay-number {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: #090d16;
+    padding: 8px 14px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-top: 8px;
+    border: 1px dashed #f59e0b;
+  }
 </style>
 </head>
-<body><main class="container">
-<p><a href="index.html">← Retour à l'accueil</a></p>
-<h1>🛒 Commander</h1>
-<section class="card">
-<label>Nom complet <input id="custName" placeholder="Ex: Kossi Mensah"></label>
-<label>Téléphone <input id="custPhone" placeholder="Ex: 90 00 00 00"></label>
-<label>Adresse de livraison / Quartier <textarea id="custAddress" placeholder="Ex: Lomé, Zanguéra (ou Digital)"></textarea></label>
-<label>Produit <select id="product"></select></label>
-<label>Quantité <input id="qty" type="number" min="1" value="1"></label>
-<label>Code promo <input id="coupon" placeholder="Optionnel"></label>
-<label>Code affilié <input id="aff" placeholder="GAC10001"></label>
+<body>
 
-<label>Mode de paiement Mobile Money 
-  <select id="pay" onchange="updatePayInfo()">
-    <option value="Mixx by Yas">Mixx by Yas (Yas Togo)</option>
-    <option value="Flooz">Flooz (Moov Africa)</option>
-  </select>
-</label>
+<header>
+  <div class="brand">GAC <span>Global Affiliate Center</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commander</a>
+    <a href="affiliate.html">Affilié</a>
+    <a href="mlm.html">MLM</a>
+    <a href="support.html">Support</a>
+  </nav>
+</header>
 
-<div id="pay-info" class="pay-box"></div>
+<main class="container">
+  <div class="card">
+    <h1>🛍️ Finaliser votre commande</h1>
+    <p>Effectuez votre dépôt Mobile Money puis validez le formulaire pour envoyer votre preuve directement sur WhatsApp.</p>
 
-<label>ID / Référence de transaction SMS <input id="txref" placeholder="Ex: PP261219.1605.A12345"></label>
+    <div class="pay-box">
+      <div><strong>Instructions de paiement (Togo) :</strong></div>
+      <p style="margin:6px 0;color:#e2e8f0;">Envoyez le montant de votre article par <strong>Mixx by Yas</strong> ou <strong>Flooz</strong> au numéro marchand officiel :</p>
+      <div class="pay-number">📞 +228 90 02 45 14</div>
+      <p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;">Conservez l'ID / Référence de transaction reçu par SMS pour le renseigner ci-dessous.</p>
+    </div>
 
-<button type="button" onclick="create()">✅ Valider et envoyer la preuve sur WhatsApp</button>
-</section>
+    <form id="gacOrderForm">
+      <label for="clientName"><strong>Votre nom complet</strong></label>
+      <input type="text" id="clientName" placeholder="Ex: Koffi Mensah" required>
 
-<section class="card"><h2>Historique des commandes</h2><div id="list"></div></section></main>
+      <label for="clientPhone"><strong>Votre numéro WhatsApp (pour la livraison)</strong></label>
+      <input type="tel" id="clientPhone" placeholder="Ex: 90 00 00 00" required>
+
+      <label for="productSelect"><strong>Produit ou Pack choisi</strong></label>
+      <input type="text" id="productSelect" placeholder="Nom du produit ou code article" required>
+
+      <label for="amountPaid"><strong>Montant payé (FCFA)</strong></label>
+      <input type="number" id="amountPaid" placeholder="Ex: 5000" required>
+
+      <label for="payMethod"><strong>Moyen de paiement utilisé</strong></label>
+      <select id="payMethod" required>
+        <option value="Mixx by Yas">📱 Mixx by Yas</option>
+        <option value="Flooz">📲 Flooz</option>
+      </select>
+
+      <label for="txRef"><strong>ID / Référence de la transaction SMS</strong></label>
+      <input type="text" id="txRef" placeholder="Ex: PP261225.1234.A56789" required>
+
+      <label for="refAffiliate"><strong>Code ou lien de l'affilié (facultatif)</strong></label>
+      <input type="text" id="refAffiliate" placeholder="Laissez vide si aucun parrain">
+
+      <button type="submit" style="width:100%;font-size:1.05rem;">📲 Envoyer la preuve sur WhatsApp</button>
+    </form>
+  </div>
+</main>
 
 <script src="app.js"></script>
 <script>
-if (typeof K === 'undefined') {
-  window.K = {
-    affiliates:"gac_affiliates_v7", products:"gac_products_v7", orders:"gac_orders_v7",
-    transactions:"gac_transactions_v7", withdrawals:"gac_withdrawals_v7", users:"gac_users_v7",
-    coupons:"gac_coupons_v7", notifications:"gac_notifications_v7", audit:"gac_audit_v7",
-    settings:"gac_settings_v7", sessions:"gac_sessions_v7", referrals:"gac_referrals_v7"
-  };
-}
-if (typeof get === 'undefined') window.get = key => JSON.parse(localStorage.getItem(key) || "[]");
-if (typeof put === 'undefined') window.put = (key, v) => localStorage.setItem(key, JSON.stringify(v));
-if (typeof uid === 'undefined') window.uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-if (typeof money === 'undefined') window.money = n => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
-if (typeof esc === 'undefined') window.esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"'"}[m]));
+  // Pré-remplit automatiquement le code affilié ou le produit s'ils sont dans l'URL
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('ref')) document.getElementById('refAffiliate').value = params.get('ref');
+  if (params.get('product')) document.getElementById('productSelect').value = params.get('product');
+  if (params.get('price')) document.getElementById('amountPaid').value = params.get('price');
 
-if (!localStorage.getItem(K.products)) {
-  put(K.products, [
-    {id:"P001",name:"Pack Digital Starter",price:15000,stock:20,category:"Digital",popular:90,image:"",rate:10},
-    {id:"P002",name:"Pack Business Pro",price:45000,stock:12,category:"Business",popular:85,image:"",rate:10},
-    {id:"P003",name:"Pack Créateur",price:25000,stock:8,category:"Création",popular:78,image:"",rate:12}
-  ]);
-}
+  document.getElementById('gacOrderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
 
-if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_admin_mode') === '1') {
-  document.body.classList.add('show-admin');
-  sessionStorage.setItem('gac_admin_mode', '1');
-}
+    const nom = document.getElementById('clientName').value.trim();
+    const tel = document.getElementById('clientPhone').value.trim();
+    const produit = document.getElementById('productSelect').value.trim();
+    const montant = document.getElementById('amountPaid').value.trim();
+    const methode = document.getElementById('payMethod').value;
+    const refTx = document.getElementById('txRef').value.trim();
+    const affilie = document.getElementById('refAffiliate').value.trim() || 'Direct (aucun)';
 
-const elName = document.getElementById('custName');
-const elPhone = document.getElementById('custPhone');
-const elAddress = document.getElementById('custAddress');
-const elProduct = document.getElementById('product');
-const elQty = document.getElementById('qty');
-const elCoupon = document.getElementById('coupon');
-const elAff = document.getElementById('aff');
-const elPay = document.getElementById('pay');
-const elTxref = document.getElementById('txref');
-const elList = document.getElementById('list');
-
-const ps = get(K.products);
-elProduct.innerHTML = ps.map(p => '<option value="' + p.id + '">' + esc(p.name) + ' — ' + money(p.price) + ' — stock ' + p.stock + '</option>').join('');
-
-const params = new URLSearchParams(location.search);
-if (params.get('ref')) elAff.value = params.get('ref');
-
-function updatePayInfo() {
-  const op = elPay.value;
-  const num = (op === "Flooz") ? "99 17 95 34" : "90 02 45 14";
-  document.getElementById('pay-info').innerHTML =
-    '<strong>📲 Effectuez le dépôt ' + esc(op) + ' au :</strong><br>' +
-    '<span style="font-size:1.2em;font-weight:bold;">' + esc(num) + '</span><br>' +
-    '<small>Nom du compte : <strong>HOUNKPATI ISRAËL SETH</strong></small><br>' +
-    '<small><em>Notez ensuite la référence du SMS reçu ci-dessous avant de valider.</em></small>';
-}
-updatePayInfo();
-
-function create() {
-  try {
-    const customerName = (elName.value || "").trim();
-    const phone = (elPhone.value || "").trim();
-    if (!customerName || !phone) {
-      alert("Veuillez renseigner votre nom et votre numéro de téléphone.");
-      return;
-    }
-    const settings = get(K.settings);
-    const fee = Array.isArray(settings) ? (settings[0]?.deliveryFee || 0) : (settings?.deliveryFee || 0);
-    const refVal = (elTxref.value || "").trim();
-
-    let o;
-    if (typeof createOrder === 'function') {
-      o = createOrder({
-        customerName: customerName,
-        phone: phone,
-        address: (elAddress.value || "").trim(),
-        productId: elProduct.value,
-        qty: elQty.value,
-        coupon: (elCoupon.value || "").trim(),
-        affiliateCode: (elAff.value || "").trim(),
-        paymentMethod: elPay.value,
-        txRef: refVal,
-        deliveryFee: fee
-      });
-    } else {
-      const p = get(K.products).find(x => x.id === elProduct.value);
-      const qty = Math.max(1, Number(elQty.value || 1));
-      const total = (p ? p.price * qty : 0) + Number(fee || 0);
-      o = {
-        id: uid("ORD"), createdAt: new Date().toISOString(), status: "En attente", paymentStatus: "Non payé",
-        customerName, phone, address: (elAddress.value || "").trim(), productId: elProduct.value,
-        productName: p ? p.name : "Produit", qty, total, affiliateCode: (elAff.value || "").trim(),
-        paymentMethod: elPay.value, txRef: refVal
-      };
-      const orders = get(K.orders);
-      orders.unshift(o);
-      put(K.orders, orders);
+    // Enregistre aussi localement si la fonction existe dans app.js
+    if (typeof saveOrder === 'function') {
+      try {
+        saveOrder({ nom, tel, produit, montant, methode, refTx, affilie, date: new Date().toISOString() });
+      } catch (err) {}
     }
 
-    render();
+    const texte = [
+      "🛒 *NOUVELLE COMMANDE — GAC*",
+      "----------------------------",
+      "👤 *Client :* " + nom,
+      "📞 *WhatsApp :* " + tel,
+      "📦 *Produit :* " + produit,
+      "💰 *Montant :* " + montant + " FCFA",
+      "💳 *Paiement :* " + methode,
+      "🧾 *Réf. Transaction :* " + refTx,
+      "🔗 *Affilié :* " + affilie,
+      "----------------------------",
+      "✅ Merci de valider ma commande (je joins la capture SMS si besoin)."
+    ].join("\n");
 
-    const msg = [
-      "🛒 *NOUVELLE COMMANDE GAC* (" + o.id + ")",
-      "• Client : " + o.customerName + " (" + o.phone + ")",
-      "• Produit : " + o.productName + " (x" + o.qty + ")",
-      "• Total payé : " + money(o.total),
-      "• Réseau : " + o.paymentMethod,
-      refVal ? "• Réf. SMS : " + refVal : "",
-      o.affiliateCode ? "• Code Affilié : " + o.affiliateCode : ""
-    ].filter(Boolean).join("\n");
-
-    const waBase = "https://" + "wa.me/" + "22890024514" + "?text=";
-    window.open(waBase + encodeURIComponent(msg), "_blank");
-  } catch (e) {
-    alert(e.message);
-  }
-}
-
-function render() {
-  elList.innerHTML = get(K.orders).map(o =>
-    '<div class="card">' +
-      '<b>#' + esc(o.id) + '</b> — ' + esc(o.productName) + ' (x' + o.qty + ') — <strong>' + money(o.total) + '</strong>' +
-      '<p>' + esc(o.status) + ' · ' + esc(o.paymentStatus) + ' · Via ' + esc(o.paymentMethod) + (o.txRef ? ' (Réf: ' + esc(o.txRef) + ')' : '') + '</p>' +
-      (o.paymentStatus !== 'Payé' && typeof payOrder === 'function' ?
-        '<div class="admin-only">' +
-          '<button type="button" onclick="payOrder(\'' + o.id + '\',\'Mixx by Yas\');render()">✔ Valider Mixx by Yas</button>' +
-          '<button type="button" onclick="payOrder(\'' + o.id + '\',\'Flooz\');render()">✔ Valider Flooz</button>' +
-        '</div>' : '') +
-    '</div>'
-  ).join('') || '<p>Aucune commande enregistrée sur cet appareil.</p>';
-}
-render();
+    const whatsappUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texte)].join('/');
+    window.open(whatsappUrl, '_blank');
+  });
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-</body></html>
+
+</body>
+</html>
