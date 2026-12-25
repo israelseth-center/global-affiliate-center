@@ -12,7 +12,6 @@ async function getSupabase() {
   return supabaseClient;
 }
 
-// Enregistre un nouvel affilié dans Supabase
 window.dbSaveAffiliate = async function (affilie) {
   try {
     const sb = await getSupabase();
@@ -30,7 +29,6 @@ window.dbSaveAffiliate = async function (affilie) {
   }
 };
 
-// Enregistre une nouvelle commande dans Supabase
 window.dbSaveOrder = async function (commande) {
   try {
     const sb = await getSupabase();
@@ -50,7 +48,6 @@ window.dbSaveOrder = async function (commande) {
   }
 };
 
-// Récupère toutes les commandes et affiliés pour l'espace Directeur
 window.dbLoadDirectorData = async function () {
   const sb = await getSupabase();
   const [resOrders, resAffiliates] = await Promise.all([
@@ -61,4 +58,44 @@ window.dbLoadDirectorData = async function () {
     orders: resOrders.data || [],
     affiliates: resAffiliates.data || []
   };
+};
+
+// Valide une commande et crédite automatiquement la commission de l'affilié
+window.dbApproveOrder = async function (orderId, affiliateCode, amount, ratePercent = 50) {
+  const sb = await getSupabase();
+
+  const { error: orderErr } = await sb
+    .from('orders')
+    .update({ status: 'Validée' })
+    .eq('id', orderId);
+
+  if (orderErr) throw new Error(orderErr.message);
+
+  let msgCommission = 'Commande validée (vente directe sans parrain).';
+
+  if (affiliateCode && affiliateCode !== 'Direct' && affiliateCode !== 'Direct (aucun)') {
+    const { data: aff } = await sb
+      .from('affiliates')
+      .select('id, name, balance, commission')
+      .eq('code', affiliateCode)
+      .maybeSingle();
+
+    if (aff) {
+      const gain = Math.round((Number(amount) || 0) * (Number(ratePercent) / 100));
+      const nouveauSolde = Number(aff.balance || 0) + gain;
+      const nouvelleComm = Number(aff.commission || 0) + gain;
+
+      const { error: affErr } = await sb
+        .from('affiliates')
+        .update({ balance: nouveauSolde, commission: nouvelleComm })
+        .eq('id', aff.id);
+
+      if (affErr) throw new Error(affErr.message);
+      msgCommission = `Commande validée ! +${gain.toLocaleString('fr-FR')} FCFA crédités à ${aff.name} (${affiliateCode}).`;
+    } else {
+      msgCommission = `Commande validée, mais le code parrain "${affiliateCode}" est introuvable dans Supabase.`;
+    }
+  }
+
+  return msgCommission;
 };
