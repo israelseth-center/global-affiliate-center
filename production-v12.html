@@ -5,20 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GAC V12 — Centre de production</title>
 <link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fb;color:#172033}
-.v12{max-width:1100px;margin:auto;padding:22px}.box{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 22px #0001}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.item{padding:15px;border:1px solid #e8ebf1;border-radius:14px}
-.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef3ff;margin:3px;font-size:13px}
-.note{background:#fff7df;border-left:4px solid #e5a900;padding:14px;border-radius:10px}
-h1{margin-bottom:4px}
+.v12{max-width:1120px;margin:28px auto;padding:0 18px;}
+.box{background:#111827;border:1px solid rgba(245,158,11,0.25);border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:14px;}
+.item{padding:16px;background:#0b1120;border:1px solid rgba(245,158,11,0.22);border-radius:14px;font-weight:600;color:#f8fafc;}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;margin-top:8px;font-size:12px;font-weight:700;}
+.note{background:rgba(245,158,11,0.12);border-left:4px solid #f59e0b;padding:14px 16px;border-radius:10px;color:#fde68a;margin-top:12px;}
 </style>
 </head>
 <body>
+<header>
+  <div class="brand">GAC V12 <span>Centre de production</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="management.html">Gestion</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button>
+  </nav>
+</header>
+
 <div class="v12">
 <section class="box">
 <h1>GAC — Global Affiliate Center V12</h1>
-<p><strong>Version finale consolidée</strong></p>
+<p><strong style="color:#fcd34d;">Version finale consolidée</strong></p>
 <p>« L’avenir de l’affiliation commence ici. »</p>
 <p><strong>Fondateur : HOUNKPATI ISRAËL SETH</strong></p>
 </section>
@@ -27,8 +40,8 @@ h1{margin-bottom:4px}
 <h2>Tout ce qui est prévu dans GAC</h2>
 <div class="grid">
 <div class="item">🔐 Sécurité serveur<br><span class="badge">Architecture prête</span></div>
-<div class="item">🗄️ Base de données<br><span class="badge">Backend requis</span></div>
-<div class="item">💳 TMoney / Flooz<br><span class="badge">API officielle requise</span></div>
+<div class="item">🗄️ Base de données<br><span class="badge">Supabase connecté</span></div>
+<div class="item">💳 Mixx by Yas / Flooz<br><span class="badge">WhatsApp actif</span></div>
 <div class="item">📧📱 OTP e-mail / SMS<br><span class="badge">Fournisseur requis</span></div>
 <div class="item">👤 Profils + rôles<br><span class="badge">Inclus</span></div>
 <div class="item">🛒 Commandes + stock<br><span class="badge">Inclus</span></div>
@@ -41,7 +54,7 @@ h1{margin-bottom:4px}
 <div class="item">🎟️ Promotions<br><span class="badge">Préparées</span></div>
 <div class="item">🌍 Français / anglais<br><span class="badge">Préparé</span></div>
 <div class="item">📱 PWA / mobile<br><span class="badge">Inclus</span></div>
-<div class="item">💾 Sauvegardes<br><span class="badge">Backend requis</span></div>
+<div class="item">💾 Sauvegardes<br><span class="badge">Export JSON/CSV</span></div>
 <div class="item">🛠️ Maintenance<br><span class="badge">Inclus</span></div>
 <div class="item">🔎 Journal de sécurité<br><span class="badge">Préparé</span></div>
 </div>
@@ -49,28 +62,31 @@ h1{margin-bottom:4px}
 
 <section class="box">
 <h2>Transparence — ce qui est réellement nécessaire</h2>
-<p>Le ZIP contient la version consolidée de l'interface et des modules. Les services externes ne peuvent pas être déclarés « réels » sans leurs comptes et clés officielles.</p>
-<div class="note"><strong>À connecter une seule fois avant ouverture publique :</strong> serveur/backend, base de données distante, TMoney/Flooz, fournisseur SMS, fournisseur e-mail, domaine HTTPS et sauvegardes.</div>
+<p>Cette interface consolide vos modules de gestion. Les services externes ne peuvent pas être déclarés « réels » sans leurs comptes et clés officielles.</p>
+<div class="note"><strong>À connecter une seule fois avant ouverture publique complète :</strong> serveur/backend, base de données distante, API officielle Mixx by Yas/Flooz, fournisseur SMS, fournisseur e-mail et domaine personnalisé.</div>
 </section>
 
 <section class="box">
 <h2>Checklist de mise en production</h2>
 <div class="grid">
-<div class="item">☐ Backend sécurisé</div>
-<div class="item">☐ Base de données</div>
-<div class="item">☐ HTTPS + secrets serveur</div>
-<div class="item">☐ API TMoney/Flooz</div>
+<div class="item">☑️ Authentification GitHub OAuth</div>
+<div class="item">☐ Base de données distante</div>
+<div class="item">☑️ HTTPS GitHub Pages</div>
+<div class="item">☐ API Mixx by Yas / Flooz</div>
 <div class="item">☐ SMS + e-mail OTP</div>
 <div class="item">☐ Tests commandes/paiements</div>
 <div class="item">☐ Tests commissions/retraits</div>
 <div class="item">☐ Sauvegarde + restauration</div>
-<div class="item">☐ Audit sécurité</div>
+<div class="item">☑️ Verrouillage pages Admin</div>
 </div>
 </section>
-
-<footer style="text-align:center;padding:25px">
-GAC — Global Affiliate Center · HOUNKPATI ISRAËL SETH · © 2026
-</footer>
 </div>
+
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
 </body>
 </html>
