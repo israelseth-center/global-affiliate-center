@@ -5,18 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GAC — Gestion professionnelle</title>
 <link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.module{padding:18px;border:1px solid rgba(127,127,127,.25);border-radius:14px}
-.module h3{margin-top:0}
-.badge{display:inline-block;padding:5px 9px;border-radius:999px;background:rgba(127,127,127,.12);font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0;}
+.module{padding:18px;background:#0b1120;border:1px solid rgba(245,158,11,0.3);border-radius:14px;transition:border-color 0.2s;}
+.module:hover{border-color:#f59e0b;}
+.module h3{margin-top:8px;color:#fcd34d;}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;font-weight:700;font-size:.8rem;}
 </style>
 </head>
 <body>
+<header>
+  <div class="brand">GAC <span>Gestion professionnelle</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="maintenance.html">Maintenance</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button>
+  </nav>
+</header>
+
 <main class="container">
 <section class="card">
 <h1>GAC — Gestion professionnelle</h1>
-<p><strong>Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
+<p><strong style="color:#fcd34d;">Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
 <p><em>L’avenir de l’affiliation commence ici.</em></p>
 
 <div class="grid">
@@ -35,5 +49,12 @@
 <p>Ces modules sont structurés dans l'interface. Les fonctions qui nécessitent un serveur, une base de données ou des services externes doivent être connectées avant l'ouverture publique du site.</p>
 </section>
 </main>
+
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
+  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
+</footer>
 </body>
 </html>
