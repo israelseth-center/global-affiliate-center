@@ -4,7 +4,8 @@
   .search-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
   .search-bar input { flex: 2; min-width: 220px; margin: 0; }
   .search-bar select { flex: 1; min-width: 160px; margin: 0; }
-  .price-tag { font-size: 1.35rem; font-weight: 800; color: #fbbf24; margin: 8px 0; display: block; }
+  .price-tag { font-size: 1.45rem; font-weight: 800; color: #fbbf24; margin: 8px 0; display: block; }
+  .prod-desc { color: #cbd5e1; font-size: 0.94rem; margin-bottom: 12px; }
 </style></head>
 <body>
 <header>
@@ -19,89 +20,139 @@
 </header>
 
 <main class="container">
-  <h1>🛍️ Catalogue des produits</h1>
+  <h1>🛍️ Catalogue des produits officiels</h1>
   <p>Commandez directement via Mobile Money (Mixx by Yas / Flooz) ou partagez un produit avec votre lien affilié.</p>
 
   <div class="search-bar">
-    <input id="q" placeholder="🔎 Rechercher par nom ou catégorie..." oninput="render()">
-    <select id="sort" onchange="render()">
-      <option value="popular">Trier par : Popularité</option>
+    <input id="q" placeholder="🔎 Rechercher par nom ou catégorie..." oninput="filtrerAffichage()">
+    <select id="sort" onchange="filtrerAffichage()">
+      <option value="recent">Trier par : Nouveautés</option>
       <option value="price">Trier par : Prix croissant</option>
-      <option value="stock">Trier par : Disponibilité</option>
+      <option value="rate">Trier par : Meilleure commission</option>
     </select>
   </div>
 
-  <!-- Formulaire réservé uniquement à l'administrateur connecté -->
+  <!-- Formulaire visible uniquement pour vous lorsque vous êtes connecté en Admin -->
   <section class="card admin-only" style="border-color:#f59e0b;">
-    <h2>➕ Ajouter un produit (Mode Admin)</h2>
-    <input id="name" placeholder="Nom du produit">
-    <input id="cat" placeholder="Catégorie (ex: Formation, Outil, Pack VIP)">
-    <input id="price" type="number" placeholder="Prix en FCFA">
-    <input id="stock" type="number" placeholder="Stock disponible">
-    <input id="rate" type="number" placeholder="Commission affilié % (ex: 50)">
-    <button onclick="add()">Publier le produit</button>
+    <h2>➕ Publier un nouveau produit en ligne (Mode Admin)</h2>
+    <input id="name" placeholder="Nom du produit (ex: Pack Formation Affiliation VIP)" required>
+    <input id="cat" placeholder="Catégorie (ex: Formation, Logiciel, Pack VIP)">
+    <textarea id="desc" rows="2" placeholder="Courte description des avantages du produit..."></textarea>
+    <input id="price" type="number" placeholder="Prix en FCFA (ex: 5000)" required>
+    <input id="stock" type="number" placeholder="Stock disponible (ex: 100)" value="100">
+    <input id="rate" type="number" placeholder="Commission affilié en % (ex: 50)" value="50">
+    <button id="btnPublishProd" onclick="publierProduit()">🚀 Publier le produit sur le site</button>
   </section>
 
-  <section id="list" class="grid"></section>
+  <section id="list" class="grid">
+    <div class="card"><p>Chargement du catalogue en cours...</p></div>
+  </section>
 </main>
 
 <script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
 <script>
-  // Active le mode admin si connecté
   if (window.location.search.includes('admin=1') || sessionStorage.getItem('gac_admin_mode') === '1') {
     document.body.classList.add('show-admin');
+    sessionStorage.setItem('gac_admin_mode', '1');
   }
 
-  // Mémorise le code parrain si présent dans l'URL
   const urlP = new URLSearchParams(window.location.search);
   if (urlP.get('ref')) localStorage.setItem('gac_active_ref', urlP.get('ref'));
 
-  function add() {
-    if (!name.value || !price.value) return alert('Nom et prix requis');
-    addProduct({
-      name: name.value,
-      category: cat.value || 'Général',
-      price: Number(price.value),
-      stock: Number(stock.value || 10),
-      rate: Number(rate.value || 10),
-      popular: 0,
-      image: ''
-    });
-    name.value = ''; cat.value = ''; price.value = ''; stock.value = ''; rate.value = '';
-    render();
+  let produitsEnLigne = [];
+  const safe = (str) => (typeof esc === 'function') ? esc(str) : String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+
+  async function chargerProduitsSupabase() {
+    if (typeof window.dbLoadProducts !== 'function') {
+      setTimeout(chargerProduitsSupabase, 250);
+      return;
+    }
+    produitsEnLigne = await window.dbLoadProducts();
+    filtrerAffichage();
   }
 
-  function render() {
-    let a = get(K.products) || [];
-    const s = q.value.toLowerCase();
-    a = a.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(s));
-    if (sort.value === 'price') a.sort((x, y) => x.price - y.price);
-    if (sort.value === 'stock') a.sort((x, y) => x.stock - y.stock);
-    if (sort.value === 'popular') a.sort((x, y) => y.popular - x.popular);
+  async function publierProduit() {
+    const nom = document.getElementById('name').value.trim();
+    const prix = document.getElementById('price').value;
+    if (!nom || !prix) return alert('Veuillez indiquer au moins le nom et le prix du produit.');
+
+    const btn = document.getElementById('btnPublishProd');
+    btn.disabled = true;
+    btn.textContent = 'Publication en cours...';
+
+    try {
+      await window.dbAddProduct({
+        name: nom,
+        category: document.getElementById('cat').value.trim() || 'Offre GAC',
+        description: document.getElementById('desc').value.trim(),
+        price: Number(prix),
+        stock: Number(document.getElementById('stock').value || 50),
+        rate: Number(document.getElementById('rate').value || 50)
+      });
+
+      document.getElementById('name').value = '';
+      document.getElementById('cat').value = '';
+      document.getElementById('desc').value = '';
+      document.getElementById('price').value = '';
+      alert('✅ Produit publié en ligne avec succès !');
+      await chargerProduitsSupabase();
+    } catch (err) {
+      alert('Erreur lors de la publication : ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 Publier le produit sur le site';
+    }
+  }
+
+  async function supprimerProduit(id) {
+    if (!confirm('Supprimer définitivement ce produit du catalogue ?')) return;
+    try {
+      await window.dbDeleteProduct(id);
+      await chargerProduitsSupabase();
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
+  }
+
+  function filtrerAffichage() {
+    const s = document.getElementById('q').value.toLowerCase();
+    const tri = document.getElementById('sort').value;
+    let a = produitsEnLigne.filter(p => (p.name + ' ' + p.category + ' ' + (p.description || '')).toLowerCase().includes(s));
+
+    if (tri === 'price') a.sort((x, y) => Number(x.price) - Number(y.price));
+    if (tri === 'rate') a.sort((x, y) => Number(y.rate) - Number(x.rate));
 
     const refCode = urlP.get('ref') || localStorage.getItem('gac_active_ref') || '';
-    const lowLimit = Number(((get(K.settings) || [])[0] || {}).lowStock || 5);
+    const estAdmin = document.body.classList.contains('show-admin');
 
-    list.innerHTML = a.length ? a.map(p => {
+    document.getElementById('list').innerHTML = a.length ? a.map(p => {
       const orderParams = new URLSearchParams({ product: p.name, price: p.price });
       if (refCode) orderParams.set('ref', refCode);
       const orderUrl = 'orders.html?' + orderParams.toString();
 
+      const btnSuppr = estAdmin
+        ? `<button style="background:#ef4444;color:#fff;padding:10px 14px;" onclick="supprimerProduit('${p.id}')">🗑️</button>`
+        : '';
+
       return `
         <article class="card">
-          <small style="color:#fbbf24;font-weight:700;">${esc(p.category || 'Catalogue GAC')}</small>
-          <h3 style="margin-top:4px;">${esc(p.name)}</h3>
-          <span class="price-tag">${money(p.price)}</span>
-          <p>Commission affilié : <strong style="color:#10b981;">${p.rate}%</strong> · Stock : <b>${p.stock}</b> ${p.stock <= lowLimit ? '⚠️ faible' : ''}</p>
+          <small style="color:#fbbf24;font-weight:700;text-transform:uppercase;">${safe(p.category || 'Offre GAC')}</small>
+          <h3 style="margin-top:6px;">${safe(p.name)}</h3>
+          ${p.description ? `<p class="prod-desc">${safe(p.description)}</p>` : ''}
+          <span class="price-tag">${fmt(p.price)}</span>
+          <p>Commission affilié : <strong style="color:#10b981;">${p.rate}%</strong> · Stock : <b>${p.stock}</b></p>
           <div class="actions">
             <a class="btn" href="${orderUrl}">🛒 Commander</a>
+            ${btnSuppr}
           </div>
         </article>
       `;
-    }).join('') : '<div class="card"><p>Aucun produit trouvé pour cette recherche.</p></div>';
+    }).join('') : '<div class="card"><p>Aucun produit publié pour le moment. Revenez très bientôt !</p></div>';
   }
 
-  render();
+  chargerProduitsSupabase();
 </script>
 
 <footer class="gac-footer">
