@@ -1,11 +1,55 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directeur — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script></head>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directeur — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script></head>
 <body><header><div class="brand">GAC <span>Espace Directeur</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="dashboard_v7.html">Dashboard V7</a><a href="maintenance.html">🛠️ Maintenance</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header>
-<main class="container"><div class="card"><h1>Tableau de bord Directeur</h1><div id="overview" class="stats"></div></div>
-<div class="grid"><div class="card"><h2>👥 Affiliés</h2><div id="affiliates"></div></div><div class="card"><h2>🏦 Demandes de retrait</h2><div id="withdrawals"></div></div></div>
+<main class="container">
+<div class="card" style="border-color:#f59e0b;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h1 style="margin:0;">🌐 Commandes & Affiliés en direct (Supabase)</h1>
+    <button class="btn secondary" onclick="chargerSupabase()">🔄 Actualiser</button>
+  </div>
+  <div class="grid" style="margin-top:16px;">
+    <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
+      <h3>🛒 Dernières commandes clients</h3>
+      <div id="sbOrders">Chargement depuis Supabase...</div>
+    </div>
+    <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
+      <h3>👥 Affiliés inscrits en ligne</h3>
+      <div id="sbAffiliates">Chargement depuis Supabase...</div>
+    </div>
+  </div>
+</div>
+
+<div class="card"><h2>Tableau de bord local</h2><div id="overview" class="stats"></div></div>
+<div class="grid"><div class="card"><h2>👥 Affiliés locaux</h2><div id="affiliates"></div></div><div class="card"><h2>🏦 Demandes de retrait</h2><div id="withdrawals"></div></div></div>
 <div class="card"><h2>💳 Transactions</h2><div id="transactions"></div></div>
 <div class="card"><h2>➕ Ajouter une transaction</h2><form id="txform" class="formgrid"><input name="affiliate" placeholder="Code affilié" required><input name="product" placeholder="Nom du produit" required><input name="amount" type="number" placeholder="Montant FCFA" required><input name="rate" type="number" placeholder="Commission %" value="10" required><button class="btn" type="submit">Enregistrer la vente</button></form></div>
 </main><script src="app.js"></script><script>
-renderDirector();
+if (typeof renderDirector === 'function') renderDirector();
+
+async function chargerSupabase() {
+  if (typeof window.dbLoadDirectorData !== 'function') {
+    setTimeout(chargerSupabase, 300);
+    return;
+  }
+  const { orders, affiliates } = await window.dbLoadDirectorData();
+  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+
+  document.getElementById('sbOrders').innerHTML = orders.length
+    ? orders.map(o => `<div style="border-bottom:1px solid #1e293b;padding:8px 0;">
+        <strong style="color:#fbbf24;">${o.product_name}</strong> — <b>${fmt(o.amount)}</b><br>
+        <small>👤 ${o.client_name} (${o.client_phone}) · 💳 ${o.payment_method} (Réf: ${o.tx_ref}) · 🔗 Parrain: ${o.affiliate_code}</small>
+      </div>`).join('')
+    : '<p>Aucune commande reçue en ligne pour le moment.</p>';
+
+  document.getElementById('sbAffiliates').innerHTML = affiliates.length
+    ? affiliates.map(a => `<div style="border-bottom:1px solid #1e293b;padding:8px 0;">
+        <strong style="color:#34d399;">${a.name}</strong> — Code : <b style="color:#fbbf24;">${a.code}</b><br>
+        <small>📞 ${a.phone} · 🌍 ${a.country} · 📧 ${a.email}</small>
+      </div>`).join('')
+    : '<p>Aucun affilié inscrit en ligne pour le moment.</p>';
+}
+
+chargerSupabase();
+
 document.getElementById('txform').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const a=getAffiliates().find(x=>x.code===f.get('affiliate'));if(!a)return alert('Affilié introuvable');addTransaction(a.id,f.get('product'),Number(f.get('amount')),Number(f.get('rate')));e.target.reset();renderDirector();});
 </script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
 <footer class="gac-footer">
