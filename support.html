@@ -1,18 +1,128 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support — GAC</title><link rel="stylesheet" href="styles.css"></head>
-<body><header><div class="brand">GAC <span>Support & Chat</span></div><nav><a href="index.html">Accueil</a><a href="orders.html">Commandes</a><a href="director.html">Directeur</a></nav></header>
-<main class="container"><div class="grid"><div class="card"><h1>🎫 Ouvrir un ticket</h1><form id="ticket"><input name="name" placeholder="Votre nom" required><input name="subject" placeholder="Sujet" required><textarea name="message" placeholder="Décrivez votre demande" required></textarea><button class="btn">Envoyer</button></form></div>
-<div class="card"><h1>💬 Chat</h1><p>Canal de discussion entre client, affilié et Directeur.</p><div id="chatbox" class="chatbox"></div><form id="chat"><input name="from" placeholder="Votre nom" required><input name="message" placeholder="Votre message" required><button class="btn">Envoyer</button></form></div></div>
-<div class="card"><h2>Mes tickets</h2><div id="tickets"></div></div></main>
-<script src="app.js"></script><script>
-function render(){const t=getTickets();document.getElementById('tickets').innerHTML=t.length?t.map(x=>`<p><b>${x.subject}</b> — ${x.status}<br>${x.message}</p>`).join(''):'Aucun ticket.';const c=getChats();document.getElementById('chatbox').innerHTML=c.map(x=>`<p><b>${x.from}:</b> ${x.message}</p>`).join('')}
-document.getElementById('ticket').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);saveTickets([...getTickets(),{id:uid('TK'),name:f.get('name'),subject:f.get('subject'),message:f.get('message'),status:'ouvert',date:new Date().toISOString()}]);e.target.reset();render()});
-document.getElementById('chat').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);saveChats([...getChats(),{from:f.get('from'),message:f.get('message'),date:new Date().toISOString()}]);e.target.reset();render()});render();
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support — GAC</title><link rel="stylesheet" href="styles.css"><style>
+  .chatbox {
+    background: #0b1120;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 160px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin-bottom: 14px;
+  }
+  .chatbox p { margin-bottom: 8px; color: #e2e8f0; }
+  .ticket-item {
+    background: #0b1120;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+</style></head>
+<body>
+<header>
+  <div class="brand">GAC <span>Support & Chat</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commander</a>
+    <a href="affiliate.html">Affilié</a>
+    <a href="help_legal.html">Aide</a>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="grid">
+    <div class="card">
+      <h1>🎫 Ouvrir un ticket</h1>
+      <p>Expliquez votre besoin et recevez une assistance rapide de notre équipe.</p>
+      <form id="ticket">
+        <input name="name" placeholder="Votre nom complet" required>
+        <input name="subject" placeholder="Sujet (ex: Validation paiement, Retrait...)" required>
+        <textarea name="message" rows="3" placeholder="Décrivez votre demande en détail..." required></textarea>
+        <button class="btn" type="submit" style="width:100%;">📩 Envoyer le ticket & notifier WhatsApp</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h1>💬 Chat rapide</h1>
+      <p>Espace d'échange instantané entre clients, affiliés et support GAC.</p>
+      <div id="chatbox" class="chatbox"></div>
+      <form id="chat">
+        <input name="from" placeholder="Votre nom" required>
+        <input name="message" placeholder="Écrivez votre message..." required>
+        <button class="btn secondary" type="submit" style="width:100%;">Envoyer le message</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Mes tickets récents</h2>
+    <div id="tickets"></div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+  const safe = (str) => (typeof esc === 'function') ? esc(str) : String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function render() {
+    const t = (typeof getTickets === 'function') ? (getTickets() || []) : [];
+    document.getElementById('tickets').innerHTML = t.length
+      ? t.slice().reverse().map(x => `
+          <div class="ticket-item">
+            <strong style="color:#fbbf24;">${safe(x.subject)}</strong> · <span style="color:#10b981;font-size:0.85rem;">${safe(x.status)}</span>
+            <p style="margin:6px 0 0;color:#cbd5e1;">${safe(x.message)}</p>
+          </div>
+        `).join('')
+      : '<p>Aucun ticket enregistré pour le moment.</p>';
+
+    const c = (typeof getChats === 'function') ? (getChats() || []) : [];
+    document.getElementById('chatbox').innerHTML = c.length
+      ? c.map(x => `<p><strong style="color:#fcd34d;">${safe(x.from)} :</strong> ${safe(x.message)}</p>`).join('')
+      : '<p style="color:#64748b;">Aucun message dans le chat. Démarrez la discussion !</p>';
+  }
+
+  document.getElementById('ticket').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const nom = f.get('name').trim();
+    const sujet = f.get('subject').trim();
+    const msg = f.get('message').trim();
+
+    if (typeof saveTickets === 'function' && typeof getTickets === 'function') {
+      const idTk = (typeof uid === 'function') ? uid('TK') : ('TK-' + Date.now());
+      saveTickets([...(getTickets() || []), { id: idTk, name: nom, subject: sujet, message: msg, status: 'ouvert', date: new Date().toISOString() }]);
+    }
+
+    e.target.reset();
+    render();
+
+    const waText = encodeURIComponent(
+      "🎫 *NOUVEAU TICKET SUPPORT — GAC*\n" +
+      "👤 *Nom :* " + nom + "\n" +
+      "📌 *Sujet :* " + sujet + "\n" +
+      "💬 *Message :* " + msg
+    );
+    window.open(['https:', '', 'wa.me', '22890024514?text=' + waText].join('/'), '_blank');
+  });
+
+  document.getElementById('chat').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (typeof saveChats === 'function' && typeof getChats === 'function') {
+      saveChats([...(getChats() || []), { from: f.get('from').trim(), message: f.get('message').trim(), date: new Date().toISOString() }]);
+    }
+    e.target.reset();
+    render();
+  });
+
+  render();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
