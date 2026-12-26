@@ -207,3 +207,36 @@ document.addEventListener('DOMContentLoaded', () => {
   // Relance après 400ms au cas où les produits sont générés dynamiquement par app.js
   setTimeout(lierBoutonsProduits, 400);
 });
+// Applique automatiquement l'icône du site (favicon + Apple Touch Icon + logo d'en-tête)
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Icône d'onglet navigateur (Favicon)
+  let favicon = document.querySelector("link[rel~='icon']");
+  if (!favicon) {
+    favicon = document.createElement('link');
+    favicon.rel = 'icon';
+    favicon.type = 'image/png';
+    document.head.appendChild(favicon);
+  }
+  favicon.href = 'logo-gac.png';
+
+  // 2. Icône d'écran d'accueil mobile (Apple / Android)
+  let appleIcon = document.querySelector("link[rel='apple-touch-icon']");
+  if (!appleIcon) {
+    appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    document.head.appendChild(appleIcon);
+  }
+  appleIcon.href = 'logo-gac.png';
+
+  // 3. Logo rond dans la barre du haut à côté de "GAC"
+  const brand = document.querySelector('.brand');
+  if (brand && !brand.querySelector('img')) {
+    const img = document.createElement('img');
+    img.src = 'logo-gac.png';
+    img.alt = 'GAC';
+    img.style.cssText = 'width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #f59e0b;margin-right:10px;';
+    brand.prepend(img);
+    brand.style.display = 'inline-flex';
+    brand.style.alignItems = 'center';
+  }
+});
