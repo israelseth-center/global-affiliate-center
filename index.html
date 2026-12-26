@@ -1,3 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAC — Global Affiliate Center | Plateforme d'affiliation & services</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<style>
+  .admin-only { display: none !important; }
+  body.show-admin .admin-only { display: inline-block !important; }
+  body.show-admin div.admin-only { display: block !important; }
+
+  .comeup-hero {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #f8fafc 100%);
+    border: 1px solid #fde68a;
+    border-radius: 24px;
+    padding: 56px 28px;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .pill-top {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 18px;
+  }
+  .comeup-hero h1 {
+    font-size: 2.5rem;
+    max-width: 780px;
+    margin: 0 auto 14px;
+    line-height: 1.2;
+  }
+  .comeup-hero h1 span {
+    color: #d97706;
+  }
+  .search-pill {
+    max-width: 640px;
+    margin: 26px auto 16px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 6px 6px 6px 22px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  }
+  .search-pill input {
+    border: none;
+    margin: 0;
+    padding: 10px 0;
+    box-shadow: none !important;
+    font-size: 1rem;
+  }
+  .search-pill button {
+    border-radius: 999px;
+    padding: 12px 26px;
+    white-space: nowrap;
+  }
+  .quick-tags {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .quick-tags a {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+  .quick-tags a:hover { background: #ffffff; border-color: #111827; }
+
+  .trust-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .trust-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #111827;
+    display: block;
+  }
+  .cat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .cat-card:hover {
+    transform: translateY(-3px);
+    border-color: #d97706;
+  }
+  .cat-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .footer-grid {
+    max-width: 1160px;
+    margin: 0 auto 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    text-align: left;
+  }
+  .footer-grid h4 {
+    color: #111827;
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+  .footer-grid a {
+    display: block;
+    color: #64748b;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .footer-grid a:hover { color: #111827; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">GAC <span>Global Affiliate Center</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catalogue</a>
+    <a href="orders.html">Commander</a>
+    <a href="affiliate.html">Espace Affilié</a>
+    <a href="mlm.html">Réseau MLM</a>
+    <a href="support.html">Centre d'aide</a>
+    <a href="register.html" class="btn" style="color:#ffffff;">Devenir affilié</a>
+    <a href="director.html" class="admin-only">Directeur</a>
+    <a href="maintenance.html" class="admin-only">🛠️ Maintenance</a>
+  </nav>
+</header>
+
+<main class="hero">
+  <!-- Section Héroïque style ComeUp -->
+  <section class="comeup-hero">
+    <div class="pill-top">🚀 La plateforme d'affiliation et de services numériques</div>
+    <h1>La plateforme idéale pour développer <span>vos ventes et vos revenus</span></h1>
+    <p style="max-width:640px;margin:0 auto;">Accédez à nos produits, partagez votre lien partenaire unique et encaissez des commissions automatiques via Mixx by Yas et Flooz.</p>
+
+    <form class="search-pill" action="products.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher un produit, une formation ou un pack...">
+      <button type="submit">Rechercher</button>
+    </form>
+
+    <div class="quick-tags">
+      <span style="font-size:0.85rem;color:#64748b;padding:5px 4px;">Populaires :</span>
+      <a href="products.html">Packs Formation</a>
+      <a href="products.html">Services Marketing</a>
+      <a href="register.html">Devenir Affilié (50%)</a>
+      <a href="orders.html">Paiement Mixx / Flooz</a>
+    </div>
+  </section>
+
+  <!-- Bandeau Chiffres Clés -->
+  <section class="trust-strip">
+    <div>
+      <span class="trust-num">Jusqu'à 50 %</span>
+      <p style="margin:0;">De commission sur chaque vente validée</p>
+    </div>
+    <div>
+      <span class="trust-num">99 % de satisfaction</span>
+      <p style="margin:0;">Des clients et partenaires accompagnés</p>
+    </div>
+    <div>
+      <span class="trust-num">24h / 48h</span>
+      <p style="margin:0;">Validation rapide des retraits Mobile Money</p>
+    </div>
+  </section>
+
+  <!-- Catégories style Marketplace -->
+  <section style="margin-bottom:36px;">
+    <h2>Nos univers & opportunités</h2>
+    <p>Explorez nos catégories ou démarrez votre activité d'apporteur d'affaires dès aujourd'hui.</p>
+    <div class="grid">
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">📈</span>
+        <h3>Marketing & Affiliation</h3>
+        <p style="margin:0;">Gagnez en visibilité et partagez des offres à fort taux de conversion.</p>
+      </a>
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">🎓</span>
+        <h3>Formations & Guides</h3>
+        <p style="margin:0;">Des ressources pratiques prêtes à l'emploi pour maîtriser le business en ligne.</p>
+      </a>
+      <a href="affiliate.html" class="cat-card">
+        <span class="cat-icon">🔗</span>
+        <h3>Liens Uniques & Suivi</h3>
+        <p style="margin:0;">Chaque affilié dispose de son tableau de bord personnel en temps réel.</p>
+      </a>
+      <a href="mlm.html" class="cat-card">
+        <span class="cat-icon">🌐</span>
+        <h3>Réseau Multi-Niveaux</h3>
+        <p style="margin:0;">Touchez des bonus supplémentaires sur les ventes de vos filleuls (Niveaux 1, 2 et 3).</p>
+      </a>
+    </div>
+  </section>
+
   <!-- Rubrique 1 : Offres & Services Populaires (En direct depuis Supabase) -->
   <section style="margin-bottom:36px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
@@ -49,19 +272,3 @@
         <p style="color:#111827;font-style:italic;">« Paiement par Mixx by Yas validé en quelques minutes sur WhatsApp. Service sérieux et réactif. »</p>
         <strong>Afiwa D. — Cliente vérifiée</strong>
       </div>
-      <div class="card" style="margin-bottom:0;">
-        <div style="color:#f59e0b;margin-bottom:8px;">⭐⭐⭐⭐⭐</div>
-        <p style="color:#111827;font-style:italic;">« Une plateforme bien structurée avec de vraies opportunités de revenus complémentaires au Togo. »</p>
-        <strong>Kodjo A. — Partenaire VIP</strong>
-      </div>
-    </div>
-  </section>
-
-  <!-- Rubrique 4 : Bannière Application Mobile PWA -->
-  <section class="card" style="background:linear-gradient(135deg,#111827,#1e293b);color:#ffffff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;">
-    <div>
-      <h2 style="color:#ffffff;margin-bottom:6px;">📱 Installez GAC sur votre téléphone</h2>
-      <p style="color:#cbd5e1;margin:0;">Ajoutez Global Affiliate Center sur votre écran d'accueil pour suivre vos ventes et retraits en un geste.</p>
-    </div>
-    <a href="register.html" class="btn" style="background:#f59e0b;color:#111827;">Démarrer maintenant</a>
-  </section>
