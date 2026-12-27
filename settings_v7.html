@@ -75,17 +75,21 @@
     font-size: 0.8rem;
     font-weight: 700;
   }
+  .btn-sm {
+    padding: 6px 12px !important;
+    font-size: 0.82rem !important;
+  }
   .btn-danger {
     background: #ef4444 !important;
     color: #ffffff !important;
-    padding: 7px 14px !important;
-    font-size: 0.85rem !important;
   }
   .btn-ok {
     background: #10b981 !important;
     color: #ffffff !important;
-    padding: 7px 14px !important;
-    font-size: 0.85rem !important;
+  }
+  .btn-warn {
+    background: #f59e0b !important;
+    color: #111827 !important;
   }
 </style>
 </head>
@@ -98,12 +102,11 @@
     <a href="admin.html">Admin</a>
     <a href="director.html">Directeur</a>
     <a href="dashboard_v7.html">Dashboard</a>
-    <button onclick="verrouillerPin()" class="btn secondary" style="padding:8px 14px;">🔒 Verrouiller</button>
-    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" class="btn-danger">Déconnexion</button>
+    <button onclick="verrouillerPin()" class="btn secondary btn-sm">🔒 Verrouiller</button>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" class="btn-danger btn-sm">Déconnexion</button>
   </nav>
 </header>
 
-<!-- Écran de saisie / création de votre Code PIN personnel -->
 <div id="pinGate" class="pin-overlay">
   <div style="font-size:2.4rem;margin-bottom:8px;">🔐</div>
   <h2 id="pinTitle">Accès protégé par Code</h2>
@@ -115,7 +118,6 @@
   <p id="pinError" style="color:#ef4444;font-weight:700;margin-top:12px;display:none;"></p>
 </div>
 
-<!-- Contenu complet des paramètres (masqué tant que le code n'est pas validé) -->
 <main id="settingsContent" class="container" style="display:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
     <div>
@@ -145,19 +147,19 @@
     </div>
   </section>
 
-  <!-- 2. Liste des affiliés avec bouton Déconnecter / Suspendre -->
+  <!-- 2. Liste des affiliés avec actions complètes -->
   <section class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div>
         <h2 style="margin-bottom:4px;">👥 Gestion des affiliés (<span id="affCount">0</span>)</h2>
-        <p style="margin:0;">Déconnectez ou suspendez immédiatement l'accès d'un affilié en cas d'abus.</p>
+        <p style="margin:0;">Déconnectez un affilié, remettez son solde à 0 FCFA ou supprimez un compte test.</p>
       </div>
       <input id="searchAff" placeholder="🔎 Filtrer par nom ou code..." oninput="afficherAffilies()" style="max-width:260px;margin:0;">
     </div>
     <div id="affiliatesList">Chargement de la liste des affiliés...</div>
   </section>
 
-  <!-- 3. Réglages généraux + Modification de votre Code PIN -->
+  <!-- 3. Réglages généraux & Code PIN -->
   <section class="card">
     <h2>🛠️ Paramètres généraux & Code PIN Directeur</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px;">
@@ -253,3 +255,11 @@
     document.getElementById('netSite').textContent = fmt(beneficeNet);
     document.getElementById('totalAffBalances').textContent = fmt(totalSoldesAffilies);
     document.getElementById('totalPaidWd').textContent = fmt(totalRetraitsPayes);
+    document.getElementById('affCount').textContent = listeAffiliesCache.length;
+
+    afficherAffilies();
+  }
+
+  function afficherAffilies() {
+    const filtre = document.getElementById('searchAff').value.toLowerCase();
+    const filtres = listeAffiliesCache.filter(a =>
