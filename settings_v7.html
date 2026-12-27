@@ -9,6 +9,23 @@
 <script type="module" src="github-guard.js"></script>
 <script type="module" src="supabase-db.js"></script>
 <style>
+  .pin-overlay {
+    max-width: 420px;
+    margin: 60px auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+  }
+  .pin-input {
+    text-align: center;
+    font-size: 1.5rem;
+    letter-spacing: 6px;
+    font-weight: 800;
+    margin: 16px 0;
+  }
   .treasury-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -81,11 +98,25 @@
     <a href="admin.html">Admin</a>
     <a href="director.html">Directeur</a>
     <a href="dashboard_v7.html">Dashboard</a>
+    <button onclick="verrouillerPin()" class="btn secondary" style="padding:8px 14px;">🔒 Verrouiller</button>
     <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" class="btn-danger">Déconnexion</button>
   </nav>
 </header>
 
-<main class="container">
+<!-- Écran de saisie / création de votre Code PIN personnel -->
+<div id="pinGate" class="pin-overlay">
+  <div style="font-size:2.4rem;margin-bottom:8px;">🔐</div>
+  <h2 id="pinTitle">Accès protégé par Code</h2>
+  <p id="pinDesc">Entrez votre code personnel pour ouvrir les paramètres et la trésorerie.</p>
+  <form id="pinForm">
+    <input type="password" id="pinField" class="pin-input" placeholder="••••" inputmode="numeric" required>
+    <button type="submit" id="pinBtn" class="btn" style="width:100%;">Déverrouiller</button>
+  </form>
+  <p id="pinError" style="color:#ef4444;font-weight:700;margin-top:12px;display:none;"></p>
+</div>
+
+<!-- Contenu complet des paramètres (masqué tant que le code n'est pas validé) -->
+<main id="settingsContent" class="container" style="display:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
     <div>
       <h1 style="margin-bottom:4px;">⚙️ Paramètres & Trésorerie du Site</h1>
@@ -94,7 +125,7 @@
     <button class="btn secondary" onclick="chargerControleDirecteur()">🔄 Actualiser les chiffres</button>
   </div>
 
-  <!-- 1. Somme totale du site (En direct depuis Supabase) -->
+  <!-- 1. Somme totale du site -->
   <section class="treasury-grid">
     <div class="t-card" style="border-left:4px solid #111827;">
       <small>💰 Somme totale encaissée (Validée)</small>
@@ -126,13 +157,14 @@
     <div id="affiliatesList">Chargement de la liste des affiliés...</div>
   </section>
 
-  <!-- 3. Réglages généraux du site -->
+  <!-- 3. Réglages généraux + Modification de votre Code PIN -->
   <section class="card">
-    <h2>🛠️ Paramètres généraux de la plateforme</h2>
+    <h2>🛠️ Paramètres généraux & Code PIN Directeur</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px;">
       <div><label>Numéro WhatsApp / Mobile Money<input id="cfgWa" value="+228 90 02 45 14"></label></div>
       <div><label>Commission par défaut (%)<input id="cfgComm" type="number" value="50"></label></div>
       <div><label>Minimum de retrait (FCFA)<input id="cfgMinWd" type="number" value="2000"></label></div>
+      <div><label>Mon Code PIN secret (laisser vide pour garder)<input id="cfgNewPin" type="password" placeholder="Nouveau code secret"></label></div>
     </div>
     <button class="btn" onclick="sauverParametresSite()">💾 Enregistrer les paramètres</button>
   </section>
@@ -140,6 +172,64 @@
 
 <script src="app.js"></script>
 <script>
+  const PIN_STORAGE_KEY = 'gac_director_pin_hash';
+
+  async function hashCodePin(texte) {
+    const data = new TextEncoder().encode('GAC_SALT_' + texte.trim());
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function initPinGate() {
+    const existingPin = localStorage.getItem(PIN_STORAGE_KEY);
+    if (!existingPin) {
+      document.getElementById('pinTitle').textContent = 'Créez votre Code PIN Directeur';
+      document.getElementById('pinDesc').textContent = 'Choisissez votre code secret personnel (4 à 8 chiffres ou lettres) pour verrouiller cette page.';
+      document.getElementById('pinBtn').textContent = 'Créer mon code et ouvrir';
+    } else if (sessionStorage.getItem('gac_pin_unlocked') === '1') {
+      ouvrirContenuParametres();
+    }
+  }
+
+  document.getElementById('pinForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const val = document.getElementById('pinField').value.trim();
+    const errEl = document.getElementById('pinError');
+    if (val.length < 4) {
+      errEl.textContent = 'Le code doit contenir au moins 4 caractères.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const hashed = await hashCodePin(val);
+    const savedHash = localStorage.getItem(PIN_STORAGE_KEY);
+
+    if (!savedHash) {
+      localStorage.setItem(PIN_STORAGE_KEY, hashed);
+      sessionStorage.setItem('gac_pin_unlocked', '1');
+      ouvrirContenuParametres();
+    } else if (hashed === savedHash) {
+      errEl.style.display = 'none';
+      sessionStorage.setItem('gac_pin_unlocked', '1');
+      ouvrirContenuParametres();
+    } else {
+      errEl.textContent = '❌ Code incorrect. Réessayez.';
+      errEl.style.display = 'block';
+      document.getElementById('pinField').value = '';
+    }
+  });
+
+  function ouvrirContenuParametres() {
+    document.getElementById('pinGate').style.display = 'none';
+    document.getElementById('settingsContent').style.display = 'block';
+    chargerControleDirecteur();
+  }
+
+  function verrouillerPin() {
+    sessionStorage.removeItem('gac_pin_unlocked');
+    location.reload();
+  }
+
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
   let listeAffiliesCache = [];
 
@@ -152,7 +242,6 @@
     const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
     listeAffiliesCache = affiliates || [];
 
-    // Calcul des sommes totales du site
     const commandesValidees = (orders || []).filter(o => o.status === 'Validée');
     const sommeTotaleSite = commandesValidees.reduce((sum, o) => sum + Number(o.amount || 0), 0);
     const totalCommissions = listeAffiliesCache.reduce((sum, a) => sum + Number(a.commission || 0), 0);
@@ -164,79 +253,3 @@
     document.getElementById('netSite').textContent = fmt(beneficeNet);
     document.getElementById('totalAffBalances').textContent = fmt(totalSoldesAffilies);
     document.getElementById('totalPaidWd').textContent = fmt(totalRetraitsPayes);
-    document.getElementById('affCount').textContent = listeAffiliesCache.length;
-
-    afficherAffilies();
-  }
-
-  function afficherAffilies() {
-    const filtre = document.getElementById('searchAff').value.toLowerCase();
-    const filtres = listeAffiliesCache.filter(a =>
-      (a.name + ' ' + a.code + ' ' + a.phone).toLowerCase().includes(filtre)
-    );
-
-    document.getElementById('affiliatesList').innerHTML = filtres.length
-      ? filtres.map(a => {
-          const estSuspendu = a.status === 'suspended';
-          const badge = estSuspendu
-            ? '<span class="badge-suspended">⛔ Déconnecté / Suspendu</span>'
-            : '<span class="badge-active">✅ Actif</span>';
-
-          const boutonAction = estSuspendu
-            ? `<button class="btn-ok" onclick="changerStatutAffilie('${a.id}', 'active', '${a.name.replace(/'/g, "\\'")}')">✅ Réactiver</button>`
-            : `<button class="btn-danger" onclick="changerStatutAffilie('${a.id}', 'suspended', '${a.name.replace(/'/g, "\\'")}')">⛔ Déconnecter</button>`;
-
-          return `<div class="aff-row">
-            <div>
-              <strong>${a.name}</strong> · <span style="color:#d97706;font-weight:700;">${a.code}</span> ${badge}<br>
-              <small style="color:#64748b;">📞 ${a.phone} · 📧 ${a.email} · 🌍 ${a.country || 'Togo'}</small>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="text-align:right;">
-                <small style="display:block;color:#64748b;">Solde disponible</small>
-                <strong style="color:#111827;">${fmt(a.balance)}</strong>
-              </div>
-              ${boutonAction}
-            </div>
-          </div>`;
-        }).join('')
-      : '<p>Aucun affilié trouvé.</p>';
-  }
-
-  async function changerStatutAffilie(id, nouveauStatut, nom) {
-    const actionTxt = nouveauStatut === 'suspended' ? 'déconnecter et suspendre' : 'réactiver';
-    if (!confirm(`Voulez-vous vraiment ${actionTxt} le compte de ${nom} ?`)) return;
-
-    try {
-      await window.dbToggleAffiliateStatus(id, nouveauStatut);
-      await chargerControleDirecteur();
-    } catch (err) {
-      alert('Erreur : ' + err.message);
-    }
-  }
-
-  const savedCfg = JSON.parse(localStorage.getItem('gac_director_settings') || '{}');
-  if (savedCfg.wa) document.getElementById('cfgWa').value = savedCfg.wa;
-  if (savedCfg.commDirect) document.getElementById('cfgComm').value = savedCfg.commDirect;
-  if (savedCfg.minWd) document.getElementById('cfgMinWd').value = savedCfg.minWd;
-
-  function sauverParametresSite() {
-    localStorage.setItem('gac_director_settings', JSON.stringify({
-      wa: document.getElementById('cfgWa').value.trim(),
-      commDirect: Number(document.getElementById('cfgComm').value || 50),
-      minWd: Number(document.getElementById('cfgMinWd').value || 2000)
-    }));
-    alert('✅ Paramètres du site enregistrés.');
-  }
-
-  chargerControleDirecteur();
-</script>
-
-<footer class="gac-footer">
-  <div><strong>GAC — Global Affiliate Center</strong></div>
-  <div>L’avenir de l’affiliation commence ici.</div>
-  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
-  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
-</footer>
-</body>
-</html>
