@@ -1,20 +1,242 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC V7 — Paramètres</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script></head>
-<body><header><div class="brand">GAC V7 <span>Paramètres</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="director.html">Directeur</a><a href="dashboard_v7.html">Dashboard V7</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header><main class="container"><h1>⚙️ Paramètres GAC</h1>
-<section class="card"><h2>🌍 Langue et livraison</h2><label>Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label><label>Frais de livraison (FCFA) <input id="fee" type="number"></label><label>Seuil stock faible <input id="low" type="number"></label><button onclick="save()">Enregistrer</button></section>
-<section class="card"><h2>🎟️ Codes promo</h2><input id="cc" placeholder="Code promo (ex: GAC2026)"><select id="ct"><option value="percent">Pourcentage (%)</option><option value="fixed">Montant fixe (FCFA)</option></select><input id="cv" type="number" placeholder="Valeur"><input id="ce" type="date"><button onclick="coupon()">Créer le code promo</button><div id="coupons" style="margin-top:14px;"></div></section>
-<section class="card"><h2>💰 Paiements</h2><p>Modes actifs via WhatsApp : <strong style="color:#fcd34d;">Mixx by Yas</strong> et <strong style="color:#fcd34d;">Flooz</strong> (+228 90 02 45 14). La connexion API automatique nécessitera un backend et vos identifiants marchands officiels.</p></section>
-</main><script src="app.js"></script><script>
-let s=(get(K.settings)||[])[0]||{language:'fr',deliveryFee:0,lowStock:5};lang.value=s.language||'fr';fee.value=s.deliveryFee||0;low.value=s.lowStock||5;
-function save(){s.language=lang.value;s.deliveryFee=Number(fee.value);s.lowStock=Number(low.value);put(K.settings,[s]);if(typeof audit==='function')audit('Paramètres modifiés');alert('✅ Paramètres enregistrés');}
-function coupon(){if(!cc.value||!ce.value)return alert('Remplis tous les champs');addCoupon({code:cc.value.trim().toUpperCase(),type:ct.value,value:Number(cv.value||0),expires:ce.value});cc.value='';cv.value='';render();}
-function render(){const list=get(K.coupons)||[];coupons.innerHTML=list.length?list.map(c=>`<p>• <b style="color:#fbbf24;">${esc(c.code)}</b> — ${c.type==='percent'?c.value+'%':M(c.value)} — expire le ${c.expires}</p>`).join(''):'<p>Aucun code promo actif.</p>';}
-const M=n=>new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA';render();
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paramètres & Trésorerie Directeur — GAC</title>
+<link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
+<script type="module" src="supabase-db.js"></script>
+<style>
+  .treasury-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .t-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  .t-card small {
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+  }
+  .t-card h2 {
+    margin: 6px 0 0;
+    font-size: 1.55rem;
+    color: #111827;
+  }
+  .aff-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .badge-active {
+    background: #dcfce7;
+    color: #166534;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .badge-suspended {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .btn-danger {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    padding: 7px 14px !important;
+    font-size: 0.85rem !important;
+  }
+  .btn-ok {
+    background: #10b981 !important;
+    color: #ffffff !important;
+    padding: 7px 14px !important;
+    font-size: 0.85rem !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">GAC <span>Paramètres & Contrôle Directeur</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="dashboard_v7.html">Dashboard</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" class="btn-danger">Déconnexion</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <div>
+      <h1 style="margin-bottom:4px;">⚙️ Paramètres & Trésorerie du Site</h1>
+      <p style="margin:0;">Vue financière globale et contrôle des comptes affiliés (Réservé au Directeur).</p>
+    </div>
+    <button class="btn secondary" onclick="chargerControleDirecteur()">🔄 Actualiser les chiffres</button>
+  </div>
+
+  <!-- 1. Somme totale du site (En direct depuis Supabase) -->
+  <section class="treasury-grid">
+    <div class="t-card" style="border-left:4px solid #111827;">
+      <small>💰 Somme totale encaissée (Validée)</small>
+      <h2 id="totalSite">0 FCFA</h2>
+    </div>
+    <div class="t-card" style="border-left:4px solid #10b981;">
+      <small>🏦 Bénéfice net GAC (Après commissions)</small>
+      <h2 id="netSite" style="color:#059669;">0 FCFA</h2>
+    </div>
+    <div class="t-card" style="border-left:4px solid #f59e0b;">
+      <small>👥 Soldes affiliés disponibles</small>
+      <h2 id="totalAffBalances" style="color:#d97706;">0 FCFA</h2>
+    </div>
+    <div class="t-card" style="border-left:4px solid #3b82f6;">
+      <small>💸 Retraits déjà payés</small>
+      <h2 id="totalPaidWd">0 FCFA</h2>
+    </div>
+  </section>
+
+  <!-- 2. Liste des affiliés avec bouton Déconnecter / Suspendre -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div>
+        <h2 style="margin-bottom:4px;">👥 Gestion des affiliés (<span id="affCount">0</span>)</h2>
+        <p style="margin:0;">Déconnectez ou suspendez immédiatement l'accès d'un affilié en cas d'abus.</p>
+      </div>
+      <input id="searchAff" placeholder="🔎 Filtrer par nom ou code..." oninput="afficherAffilies()" style="max-width:260px;margin:0;">
+    </div>
+    <div id="affiliatesList">Chargement de la liste des affiliés...</div>
+  </section>
+
+  <!-- 3. Réglages généraux du site -->
+  <section class="card">
+    <h2>🛠️ Paramètres généraux de la plateforme</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px;">
+      <div><label>Numéro WhatsApp / Mobile Money<input id="cfgWa" value="+228 90 02 45 14"></label></div>
+      <div><label>Commission par défaut (%)<input id="cfgComm" type="number" value="50"></label></div>
+      <div><label>Minimum de retrait (FCFA)<input id="cfgMinWd" type="number" value="2000"></label></div>
+    </div>
+    <button class="btn" onclick="sauverParametresSite()">💾 Enregistrer les paramètres</button>
+  </section>
+</main>
+
+<script src="app.js"></script>
+<script>
+  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+  let listeAffiliesCache = [];
+
+  async function chargerControleDirecteur() {
+    if (typeof window.dbLoadDirectorData !== 'function') {
+      setTimeout(chargerControleDirecteur, 300);
+      return;
+    }
+
+    const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
+    listeAffiliesCache = affiliates || [];
+
+    // Calcul des sommes totales du site
+    const commandesValidees = (orders || []).filter(o => o.status === 'Validée');
+    const sommeTotaleSite = commandesValidees.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+    const totalCommissions = listeAffiliesCache.reduce((sum, a) => sum + Number(a.commission || 0), 0);
+    const totalSoldesAffilies = listeAffiliesCache.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+    const totalRetraitsPayes = (withdrawals || []).filter(w => w.status === 'Payé').reduce((sum, w) => sum + Number(w.amount || 0), 0);
+    const beneficeNet = Math.max(0, sommeTotaleSite - totalCommissions);
+
+    document.getElementById('totalSite').textContent = fmt(sommeTotaleSite);
+    document.getElementById('netSite').textContent = fmt(beneficeNet);
+    document.getElementById('totalAffBalances').textContent = fmt(totalSoldesAffilies);
+    document.getElementById('totalPaidWd').textContent = fmt(totalRetraitsPayes);
+    document.getElementById('affCount').textContent = listeAffiliesCache.length;
+
+    afficherAffilies();
+  }
+
+  function afficherAffilies() {
+    const filtre = document.getElementById('searchAff').value.toLowerCase();
+    const filtres = listeAffiliesCache.filter(a =>
+      (a.name + ' ' + a.code + ' ' + a.phone).toLowerCase().includes(filtre)
+    );
+
+    document.getElementById('affiliatesList').innerHTML = filtres.length
+      ? filtres.map(a => {
+          const estSuspendu = a.status === 'suspended';
+          const badge = estSuspendu
+            ? '<span class="badge-suspended">⛔ Déconnecté / Suspendu</span>'
+            : '<span class="badge-active">✅ Actif</span>';
+
+          const boutonAction = estSuspendu
+            ? `<button class="btn-ok" onclick="changerStatutAffilie('${a.id}', 'active', '${a.name.replace(/'/g, "\\'")}')">✅ Réactiver</button>`
+            : `<button class="btn-danger" onclick="changerStatutAffilie('${a.id}', 'suspended', '${a.name.replace(/'/g, "\\'")}')">⛔ Déconnecter</button>`;
+
+          return `<div class="aff-row">
+            <div>
+              <strong>${a.name}</strong> · <span style="color:#d97706;font-weight:700;">${a.code}</span> ${badge}<br>
+              <small style="color:#64748b;">📞 ${a.phone} · 📧 ${a.email} · 🌍 ${a.country || 'Togo'}</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="text-align:right;">
+                <small style="display:block;color:#64748b;">Solde disponible</small>
+                <strong style="color:#111827;">${fmt(a.balance)}</strong>
+              </div>
+              ${boutonAction}
+            </div>
+          </div>`;
+        }).join('')
+      : '<p>Aucun affilié trouvé.</p>';
+  }
+
+  async function changerStatutAffilie(id, nouveauStatut, nom) {
+    const actionTxt = nouveauStatut === 'suspended' ? 'déconnecter et suspendre' : 'réactiver';
+    if (!confirm(`Voulez-vous vraiment ${actionTxt} le compte de ${nom} ?`)) return;
+
+    try {
+      await window.dbToggleAffiliateStatus(id, nouveauStatut);
+      await chargerControleDirecteur();
+    } catch (err) {
+      alert('Erreur : ' + err.message);
+    }
+  }
+
+  const savedCfg = JSON.parse(localStorage.getItem('gac_director_settings') || '{}');
+  if (savedCfg.wa) document.getElementById('cfgWa').value = savedCfg.wa;
+  if (savedCfg.commDirect) document.getElementById('cfgComm').value = savedCfg.commDirect;
+  if (savedCfg.minWd) document.getElementById('cfgMinWd').value = savedCfg.minWd;
+
+  function sauverParametresSite() {
+    localStorage.setItem('gac_director_settings', JSON.stringify({
+      wa: document.getElementById('cfgWa').value.trim(),
+      commDirect: Number(document.getElementById('cfgComm').value || 50),
+      minWd: Number(document.getElementById('cfgMinWd').value || 2000)
+    }));
+    alert('✅ Paramètres du site enregistrés.');
+  }
+
+  chargerControleDirecteur();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
-</body></html>
+</body>
+</html>
