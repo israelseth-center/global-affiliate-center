@@ -1,4 +1,54 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script></head><body><header style="display:flex;justify-content:space-between;align-items:center;"><div class="brand">GAC <span>Administration</span></div><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></header><main class="container"><div class="card"><h1>⚙️ Gestion des rôles</h1><p>Rôles disponibles : Directeur, Administrateur, Affilié, Client.</p><div id="roles"></div></div></main><script src="app.js"></script><script>const roles=getRoles();document.getElementById('roles').innerHTML=roles.map(r=>`<div class="card"><b>${r.name}</b> — ${r.role}</div>`).join('')||'Aucun utilisateur enregistré.';</script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration — GAC</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="robots" content="noindex, nofollow">
+<script type="module" src="github-guard.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand">GAC <span>Administration</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="director.html">Directeur</a>
+    <a href="products.html?admin=1">Produits (Admin)</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
+    <a href="dashboard_v7.html">Dashboard V7</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 16px;background:#ef4444;color:#ffffff;border:none;border-radius:999px;cursor:pointer;font-weight:700;">Déconnexion</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="card">
+    <h1>🛡️ Panneau d'Administration GAC</h1>
+    <p>Bienvenue dans votre espace sécurisé. Accédez rapidement à la gestion des commandes, aux produits et aux paramètres protégés par votre code PIN.</p>
+    <div class="actions">
+      <a class="btn" href="director.html">📈 Espace Directeur (Commandes & Retraits)</a>
+      <a class="btn secondary" href="settings_v7.html">⚙️ Paramètres & Trésorerie (Code PIN)</a>
+      <a class="btn secondary" href="products.html?admin=1">➕ Gérer les produits avec photos</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ Gestion des rôles</h2>
+    <p>Rôles disponibles : <strong>Directeur</strong>, <strong>Administrateur</strong>, <strong>Affilié VIP</strong>, <strong>Affilié Simple</strong>, <strong>Client</strong>.</p>
+    <div id="roles"></div>
+  </div>
+</main>
+
+<div style="max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+  <a href="dashboard_v7.html">📈 Dashboard V7</a>
+  <a href="settings_v7.html">⚙️ Paramètres</a>
+  <a href="mlm.html">🌐 MLM</a>
+  <a href="exports.html">📊 Exports</a>
+  <a href="help_legal.html">🆘 Aide & règles</a>
+</div>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
@@ -6,4 +56,12 @@
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
 
-</body></html>
+<script src="app.js"></script>
+<script>
+  const roles = (typeof getRoles === 'function') ? (getRoles() || []) : [];
+  document.getElementById('roles').innerHTML = roles.length
+    ? roles.map(r => `<div class="card" style="margin-bottom:10px;"><b>${r.name}</b> — ${r.role}</div>`).join('')
+    : '<p>Aucun rôle local enregistré.</p>';
+</script>
+</body>
+</html>
