@@ -43,14 +43,14 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
       <div>
         <h2 style="margin-bottom:4px;">🎁 Inscription Gratuite — <span id="freeSlotsLabel" style="color:#d97706;">5 places ouvertes</span></h2>
-        <p style="margin:0;">Ajoutez manuellement un affilié gratuit ou ajustez le nombre de places disponibles sur le site.</p>
+        <p style="margin:0;">Ajoutez un affilié gratuit ou ajustez le nombre de places ouvertes.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <label style="font-size:0.88rem;font-weight:700;">Places ouvertes : <input id="freeSlotsInput" type="number" value="5" min="0" max="50" style="width:70px;margin:0;padding:6px;"></label>
-        <button class="btn secondary btn-sm" onclick="sauverPlaces()">Mettre à jour</button>
+        <label style="font-size:0.88rem;font-weight:700;">Places : <input id="freeSlotsInput" type="number" value="5" min="0" max="50" style="width:65px;margin:0;padding:6px;"></label>
+        <button class="btn secondary btn-sm" onclick="sauverPlaces()">OK</button>
       </div>
     </div>
-    <form id="addFreeAffForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+    <form id="addFreeAffForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
       <input id="faName" placeholder="Nom complet *" required style="margin:0;">
       <input id="faPhone" placeholder="Téléphone *" required style="margin:0;">
       <input id="faEmail" type="email" placeholder="E-mail *" required style="margin:0;">
@@ -63,10 +63,10 @@
   <section class="card">
     <h2>👥 Liste des Affiliés (<span id="affCount">0</span>)</h2>
     <div class="filter-tabs">
-      <button class="btn secondary btn-sm active" onclick="setFiltreRang('all', this)">Tout (<span id="cAll">0</span>)</button>
-      <button class="btn secondary btn-sm" onclick="setFiltreRang('vip', this)">👑 VIP (<span id="cVip">0</span>)</button>
-      <button class="btn secondary btn-sm" onclick="setFiltreRang('simple', this)">Affiliés Simples (<span id="cSimple">0</span>)</button>
-      <input id="searchAff" placeholder="🔎 Rechercher nom ou code..." oninput="renderAff()" style="max-width:230px;margin:0 0 0 auto;padding:6px 12px;">
+      <button class="btn secondary btn-sm active" onclick="setRang('all', this)">Tout (<span id="cAll">0</span>)</button>
+      <button class="btn secondary btn-sm" onclick="setRang('vip', this)">👑 VIP (<span id="cVip">0</span>)</button>
+      <button class="btn secondary btn-sm" onclick="setRang('simple', this)">Affiliés Simples (<span id="cSimple">0</span>)</button>
+      <input id="searchAff" placeholder="🔎 Nom ou code..." oninput="renderAff()" style="max-width:210px;margin:0 0 0 auto;padding:6px 12px;">
     </div>
     <div id="affList">Chargement...</div>
   </section>
@@ -74,7 +74,7 @@
   <section class="card">
     <h2>🔐 Modifier mon Code PIN Directeur</h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:420px;">
-      <input id="newDirPin" type="password" placeholder="Nouveau code secret (min. 4 caractères)" style="margin:0;flex:1;">
+      <input id="newDirPin" type="password" placeholder="Nouveau code secret (min. 4)" style="margin:0;flex:1;">
       <button class="btn" onclick="changerPinDir()">Enregistrer</button>
     </div>
   </section>
@@ -84,9 +84,8 @@
 
 <script src="app.js"></script>
 <script>
-const PIN_KEY = 'gac_director_pin_hash';
-const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
-let allAff = [], rangActuel = 'all';
+const PIN_KEY = 'gac_director_pin_hash', fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+let allAff = [], rang = 'all';
 
 async function hashStr(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('GAC_SALT_' + s.trim()));
@@ -97,9 +96,7 @@ if (!localStorage.getItem(PIN_KEY)) {
   document.getElementById('pinTitle').textContent = 'Créez votre Code PIN Personnel';
   document.getElementById('pinDesc').textContent = 'Définissez votre code secret pour verrouiller les paramètres.';
   document.getElementById('pinBtn').textContent = 'Créer mon code et ouvrir';
-} else if (sessionStorage.getItem('gac_pin_ok') === '1') {
-  ouvrir();
-}
+} else if (sessionStorage.getItem('gac_pin_ok') === '1') { ouvrir(); }
 
 document.getElementById('pinForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -109,18 +106,15 @@ document.getElementById('pinForm').addEventListener('submit', async e => {
   if (!saved || h === saved) {
     if (!saved) localStorage.setItem(PIN_KEY, h);
     sessionStorage.setItem('gac_pin_ok', '1'); ouvrir();
-  } else {
-    document.getElementById('pinErr').textContent = '❌ Code incorrect.';
-    document.getElementById('pinErr').style.display = 'block';
-  }
+  } else { document.getElementById('pinErr').textContent = '❌ Code incorrect.'; document.getElementById('pinErr').style.display = 'block'; }
 });
 
 function ouvrir() {
   document.getElementById('pinGate').style.display = 'none';
   document.getElementById('mainSet').style.display = 'block';
-  const slots = localStorage.getItem('gac_free_slots') ?? '5';
-  document.getElementById('freeSlotsInput').value = slots;
-  document.getElementById('freeSlotsLabel').textContent = slots + ' place(s) ouverte(s)';
+  const s = localStorage.getItem('gac_free_slots') ?? '5';
+  document.getElementById('freeSlotsInput').value = s;
+  document.getElementById('freeSlotsLabel').textContent = s + ' place(s) ouverte(s)';
   charger();
 }
 
@@ -128,7 +122,7 @@ function sauverPlaces() {
   const n = document.getElementById('freeSlotsInput').value;
   localStorage.setItem('gac_free_slots', n);
   document.getElementById('freeSlotsLabel').textContent = n + ' place(s) ouverte(s)';
-  alert('✅ Nombre de places gratuites mis à jour.');
+  alert('✅ Places gratuites mises à jour.');
 }
 
 async function charger() {
@@ -143,7 +137,6 @@ async function charger() {
   document.getElementById('netSite').textContent = fmt(Math.max(0, tot - comm));
   document.getElementById('totBal').textContent = fmt(bal);
   document.getElementById('totWd').textContent = fmt(wd);
-
   document.getElementById('affCount').textContent = allAff.length;
   document.getElementById('cAll').textContent = allAff.length;
   document.getElementById('cVip').textContent = allAff.filter(a => a.tier === 'vip').length;
@@ -151,23 +144,14 @@ async function charger() {
   renderAff();
 }
 
-function setFiltreRang(r, btn) {
-  rangActuel = r;
+function setRang(r, btn) {
+  rang = r;
   document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderAff();
+  btn.classList.add('active'); renderAff();
 }
 
 function renderAff() {
   const q = document.getElementById('searchAff').value.toLowerCase();
-  const list = allAff.filter(a => {
-    const matchRang = rangActuel === 'all' || (rangActuel === 'vip' ? a.tier === 'vip' : a.tier !== 'vip');
-    return matchRang && (a.name + ' ' + a.code + ' ' + a.phone).toLowerCase().includes(q);
-  });
-
+  const list = allAff.filter(a => (rang === 'all' || (rang === 'vip' ? a.tier === 'vip' : a.tier !== 'vip')) && (a.name + ' ' + a.code + ' ' + a.phone).toLowerCase().includes(q));
   document.getElementById('affList').innerHTML = list.length ? list.map(a => {
-    const isVip = a.tier === 'vip';
-    const isSusp = a.status === 'suspended';
-    return `<div class="aff-row">
-      <div>
-        <b>${a.name}</b> · <span style="color:#d97706;font-weight:700;">${a.code}</span>
+    const vip = a.tier === 'vip', susp = a.status === 'suspended';
