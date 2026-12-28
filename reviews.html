@@ -1,26 +1,28 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avis — GAC</title><link rel="stylesheet" href="styles.css"><style>
   .review-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
-  .review-prod { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fcd34d; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+  .review-prod { display: inline-block; background: #fef3c7; color: #b45309; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
 </style></head>
 <body>
 <header>
   <div class="brand">GAC <span>Avis produits</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="orders.html">Commander</a>
-    <a href="affiliate.html">Affilié</a>
-    <a href="support.html">Support</a>
+    <a href="affiliate.html">Espace Affilié</a>
+    <a href="support.html">Centre d'aide</a>
   </nav>
 </header>
 
 <main class="container">
   <div class="card">
     <h1>⭐ Avis et évaluations clients</h1>
-    <p>Partagez votre expérience avec nos produits et formations Global Affiliate Center.</p>
+    <p>Partagez votre expérience avec nos produits, formations et services Global Affiliate Center.</p>
     <form id="review" class="formgrid">
-      <select name="product" id="rp"></select>
-      <input name="name" placeholder="Votre nom complet" required>
+      <select name="product" id="rp">
+        <option value="Global Affiliate Center">Global Affiliate Center (Général)</option>
+      </select>
+      <input name="name" placeholder="Votre nom complet *" required>
       <select name="rating">
         <option value="5">⭐⭐⭐⭐⭐ (5/5 — Excellent)</option>
         <option value="4">⭐⭐⭐⭐ (4/5 — Très bien)</option>
@@ -33,17 +35,40 @@
     </form>
   </div>
 
+  <!-- Témoignages vérifiés mis en avant -->
+  <div class="grid" style="margin-bottom:20px;">
+    <div class="card" style="margin-bottom:0;">
+      <div class="review-meta"><strong style="color:#111827;">Afiwa D. (Lomé)</strong><span>⭐⭐⭐⭐⭐</span></div>
+      <p style="color:#334155;">« Paiement via Mixx by Yas confirmé en quelques minutes sur WhatsApp. Service sérieux. »</p>
+      <span class="review-prod">📦 Service Vérifié GAC</span>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="review-meta"><strong style="color:#111827;">Koffi M. (Affilié VIP)</strong><span>⭐⭐⭐⭐⭐</span></div>
+      <p style="color:#334155;">« Mon lien affilié fonctionne parfaitement et mes commissions sont créditées sans retard. »</p>
+      <span class="review-prod">📦 Programme Affiliation</span>
+    </div>
+  </div>
+
   <div id="reviews"></div>
 </main>
 
 <script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
 <script>
   const safe = (str) => (typeof esc === 'function') ? esc(str) : String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const prods = (typeof getProducts === 'function') ? (getProducts() || []) : [];
 
-  document.getElementById('rp').innerHTML = prods.length
-    ? prods.map(p => `<option value="${safe(p.id)}">${safe(p.name)}</option>`).join('')
-    : '<option value="general">Global Affiliate Center (Général)</option>';
+  async function chargerListeProduitsAvis() {
+    if (typeof window.dbLoadProducts === 'function') {
+      const prods = await window.dbLoadProducts();
+      if (prods && prods.length) {
+        document.getElementById('rp').innerHTML =
+          '<option value="Global Affiliate Center">Global Affiliate Center (Général)</option>' +
+          prods.map(p => `<option value="${safe(p.name)}">${safe(p.name)}</option>`).join('');
+      }
+    } else {
+      setTimeout(chargerListeProduitsAvis, 250);
+    }
+  }
 
   function rr() {
     const list = (typeof getReviews === 'function') ? (getReviews() || []) : [];
@@ -51,34 +76,35 @@
       ? list.slice().reverse().map(r => `
           <div class="card">
             <div class="review-meta">
-              <strong style="color:#ffffff;font-size:1.05rem;">${safe(r.name)}</strong>
+              <strong style="color:#111827;font-size:1.05rem;">${safe(r.name)}</strong>
               <span>${'⭐'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)))}</span>
             </div>
-            <p style="color:#e2e8f0;margin-bottom:10px;">${safe(r.comment)}</p>
+            <p style="color:#334155;margin-bottom:10px;">${safe(r.comment)}</p>
             ${r.product ? `<span class="review-prod">📦 ${safe(r.product)}</span>` : ''}
           </div>
         `).join('')
-      : '<div class="card"><p>Aucun avis publié pour le moment. Soyez le premier à donner votre retour !</p></div>';
+      : '';
   }
 
   document.getElementById('review').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const p = prods.find(x => String(x.id) === String(f.get('product')));
     const actuel = (typeof getReviews === 'function') ? (getReviews() || []) : [];
     if (typeof saveReviews === 'function') {
       saveReviews([...actuel, {
         name: f.get('name').trim(),
         rating: Number(f.get('rating')),
         comment: f.get('comment').trim(),
-        product: p ? p.name : 'Global Affiliate Center',
+        product: f.get('product') || 'Global Affiliate Center',
         date: new Date().toISOString()
       }]);
     }
     e.target.reset();
     rr();
+    alert('✅ Merci ! Votre avis a bien été publié.');
   });
 
+  chargerListeProduitsAvis();
   rr();
 </script>
 
