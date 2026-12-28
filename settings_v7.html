@@ -1,265 +1,173 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paramètres & Trésorerie Directeur — GAC</title>
-<link rel="stylesheet" href="styles.css">
-<meta name="robots" content="noindex, nofollow">
-<script type="module" src="github-guard.js"></script>
-<script type="module" src="supabase-db.js"></script>
-<style>
-  .pin-overlay {
-    max-width: 420px;
-    margin: 60px auto;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 32px 24px;
-    text-align: center;
-    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
-  }
-  .pin-input {
-    text-align: center;
-    font-size: 1.5rem;
-    letter-spacing: 6px;
-    font-weight: 800;
-    margin: 16px 0;
-  }
-  .treasury-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .t-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-  }
-  .t-card small {
-    color: #64748b;
-    font-weight: 700;
-    text-transform: uppercase;
-    font-size: 0.78rem;
-  }
-  .t-card h2 {
-    margin: 6px 0 0;
-    font-size: 1.55rem;
-    color: #111827;
-  }
-  .aff-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .badge-active {
-    background: #dcfce7;
-    color: #166534;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-  .badge-suspended {
-    background: #fee2e2;
-    color: #991b1b;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-  .btn-sm {
-    padding: 6px 12px !important;
-    font-size: 0.82rem !important;
-  }
-  .btn-danger {
-    background: #ef4444 !important;
-    color: #ffffff !important;
-  }
-  .btn-ok {
-    background: #10b981 !important;
-    color: #ffffff !important;
-  }
-  .btn-warn {
-    background: #f59e0b !important;
-    color: #111827 !important;
-  }
-</style>
-</head>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paramètres Directeur — GAC</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script><style>
+  .pin-box { max-width: 420px; margin: 60px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px; text-align: center; }
+  .pin-in { text-align: center; font-size: 1.5rem; letter-spacing: 6px; font-weight: 800; }
+  .t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .t-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; }
+  .aff-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+  .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter-tabs button.active { background: #d97706; color: #fff; }
+  .btn-sm { padding: 6px 11px !important; font-size: 0.8rem !important; }
+</style></head>
 <body>
-
 <header>
-  <div class="brand">GAC <span>Paramètres & Contrôle Directeur</span></div>
+  <div class="brand">GAC <span>Paramètres Directeur</span></div>
   <nav>
-    <a href="index.html">Accueil</a>
-    <a href="admin.html">Admin</a>
-    <a href="director.html">Directeur</a>
-    <a href="dashboard_v7.html">Dashboard</a>
-    <button onclick="verrouillerPin()" class="btn secondary btn-sm">🔒 Verrouiller</button>
-    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" class="btn-danger btn-sm">Déconnexion</button>
+    <a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="director.html">Directeur</a>
+    <button onclick="sessionStorage.removeItem('gac_pin_ok');location.reload();" class="btn secondary btn-sm">🔒 Verrouiller</button>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="background:#ef4444;color:#fff;" class="btn-sm">Déconnexion</button>
   </nav>
 </header>
 
-<div id="pinGate" class="pin-overlay">
-  <div style="font-size:2.4rem;margin-bottom:8px;">🔐</div>
-  <h2 id="pinTitle">Accès protégé par Code</h2>
-  <p id="pinDesc">Entrez votre code personnel pour ouvrir les paramètres et la trésorerie.</p>
+<div id="pinGate" class="pin-box">
+  <div style="font-size:2.2rem;">🔐</div>
+  <h2 id="pinTitle">Code Personnel Directeur</h2>
+  <p id="pinDesc">Entrez votre code secret pour ouvrir les paramètres du site.</p>
   <form id="pinForm">
-    <input type="password" id="pinField" class="pin-input" placeholder="••••" inputmode="numeric" required>
-    <button type="submit" id="pinBtn" class="btn" style="width:100%;">Déverrouiller</button>
+    <input type="password" id="pinField" class="pin-in" placeholder="••••" required>
+    <button type="submit" id="pinBtn" class="btn" style="width:100%;">Ouvrir les paramètres</button>
   </form>
-  <p id="pinError" style="color:#ef4444;font-weight:700;margin-top:12px;display:none;"></p>
+  <p id="pinErr" style="color:#ef4444;font-weight:700;margin-top:10px;display:none;"></p>
 </div>
 
-<main id="settingsContent" class="container" style="display:none;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-    <div>
-      <h1 style="margin-bottom:4px;">⚙️ Paramètres & Trésorerie du Site</h1>
-      <p style="margin:0;">Vue financière globale et contrôle des comptes affiliés (Réservé au Directeur).</p>
-    </div>
-    <button class="btn secondary" onclick="chargerControleDirecteur()">🔄 Actualiser les chiffres</button>
-  </div>
+<main id="mainSet" class="container" style="display:none;">
+  <h1>⚙️ Paramètres & Trésorerie du Site</h1>
 
-  <!-- 1. Somme totale du site -->
-  <section class="treasury-grid">
-    <div class="t-card" style="border-left:4px solid #111827;">
-      <small>💰 Somme totale encaissée (Validée)</small>
-      <h2 id="totalSite">0 FCFA</h2>
-    </div>
-    <div class="t-card" style="border-left:4px solid #10b981;">
-      <small>🏦 Bénéfice net GAC (Après commissions)</small>
-      <h2 id="netSite" style="color:#059669;">0 FCFA</h2>
-    </div>
-    <div class="t-card" style="border-left:4px solid #f59e0b;">
-      <small>👥 Soldes affiliés disponibles</small>
-      <h2 id="totalAffBalances" style="color:#d97706;">0 FCFA</h2>
-    </div>
-    <div class="t-card" style="border-left:4px solid #3b82f6;">
-      <small>💸 Retraits déjà payés</small>
-      <h2 id="totalPaidWd">0 FCFA</h2>
-    </div>
+  <section class="t-grid">
+    <div class="t-card"><small>💰 SOMME TOTALE SITE (VALIDÉE)</small><h2 id="totSite">0 FCFA</h2></div>
+    <div class="t-card"><small>🏦 BÉNÉFICE NET GAC</small><h2 id="netSite" style="color:#059669;">0 FCFA</h2></div>
+    <div class="t-card"><small>👥 SOLDES AFFILIÉS</small><h2 id="totBal" style="color:#d97706;">0 FCFA</h2></div>
+    <div class="t-card"><small>💸 RETRAITS PAYÉS</small><h2 id="totWd" style="color:#2563eb;">0 FCFA</h2></div>
   </section>
 
-  <!-- 2. Liste des affiliés avec actions complètes -->
-  <section class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+  <section class="card" style="border:2px solid #fde68a;background:#fffbeb;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
       <div>
-        <h2 style="margin-bottom:4px;">👥 Gestion des affiliés (<span id="affCount">0</span>)</h2>
-        <p style="margin:0;">Déconnectez un affilié, remettez son solde à 0 FCFA ou supprimez un compte test.</p>
+        <h2 style="margin-bottom:4px;">🎁 Inscription Gratuite — <span id="freeSlotsLabel" style="color:#d97706;">5 places ouvertes</span></h2>
+        <p style="margin:0;">Ajoutez manuellement un affilié gratuit ou ajustez le nombre de places disponibles sur le site.</p>
       </div>
-      <input id="searchAff" placeholder="🔎 Filtrer par nom ou code..." oninput="afficherAffilies()" style="max-width:260px;margin:0;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="font-size:0.88rem;font-weight:700;">Places ouvertes : <input id="freeSlotsInput" type="number" value="5" min="0" max="50" style="width:70px;margin:0;padding:6px;"></label>
+        <button class="btn secondary btn-sm" onclick="sauverPlaces()">Mettre à jour</button>
+      </div>
     </div>
-    <div id="affiliatesList">Chargement de la liste des affiliés...</div>
+    <form id="addFreeAffForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+      <input id="faName" placeholder="Nom complet *" required style="margin:0;">
+      <input id="faPhone" placeholder="Téléphone *" required style="margin:0;">
+      <input id="faEmail" type="email" placeholder="E-mail *" required style="margin:0;">
+      <input id="faPin" placeholder="Code PIN affilié *" required style="margin:0;">
+      <select id="faTier" style="margin:0;"><option value="simple">Affilié Simple</option><option value="vip">👑 Affilié VIP</option></select>
+      <button type="submit" class="btn" style="margin:0;">➕ Ajouter Gratuit</button>
+    </form>
   </section>
 
-  <!-- 3. Réglages généraux & Code PIN -->
   <section class="card">
-    <h2>🛠️ Paramètres généraux & Code PIN Directeur</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px;">
-      <div><label>Numéro WhatsApp / Mobile Money<input id="cfgWa" value="+228 90 02 45 14"></label></div>
-      <div><label>Commission par défaut (%)<input id="cfgComm" type="number" value="50"></label></div>
-      <div><label>Minimum de retrait (FCFA)<input id="cfgMinWd" type="number" value="2000"></label></div>
-      <div><label>Mon Code PIN secret (laisser vide pour garder)<input id="cfgNewPin" type="password" placeholder="Nouveau code secret"></label></div>
+    <h2>👥 Liste des Affiliés (<span id="affCount">0</span>)</h2>
+    <div class="filter-tabs">
+      <button class="btn secondary btn-sm active" onclick="setFiltreRang('all', this)">Tout (<span id="cAll">0</span>)</button>
+      <button class="btn secondary btn-sm" onclick="setFiltreRang('vip', this)">👑 VIP (<span id="cVip">0</span>)</button>
+      <button class="btn secondary btn-sm" onclick="setFiltreRang('simple', this)">Affiliés Simples (<span id="cSimple">0</span>)</button>
+      <input id="searchAff" placeholder="🔎 Rechercher nom ou code..." oninput="renderAff()" style="max-width:230px;margin:0 0 0 auto;padding:6px 12px;">
     </div>
-    <button class="btn" onclick="sauverParametresSite()">💾 Enregistrer les paramètres</button>
+    <div id="affList">Chargement...</div>
+  </section>
+
+  <section class="card">
+    <h2>🔐 Modifier mon Code PIN Directeur</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:420px;">
+      <input id="newDirPin" type="password" placeholder="Nouveau code secret (min. 4 caractères)" style="margin:0;flex:1;">
+      <button class="btn" onclick="changerPinDir()">Enregistrer</button>
+    </div>
   </section>
 </main>
 
+<footer class="gac-footer"><div><strong>GAC — Global Affiliate Center</strong> · Fondateur : HOUNKPATI ISRAËL SETH · © 2026</div></footer>
+
 <script src="app.js"></script>
 <script>
-  const PIN_STORAGE_KEY = 'gac_director_pin_hash';
+const PIN_KEY = 'gac_director_pin_hash';
+const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+let allAff = [], rangActuel = 'all';
 
-  async function hashCodePin(texte) {
-    const data = new TextEncoder().encode('GAC_SALT_' + texte.trim());
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function hashStr(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('GAC_SALT_' + s.trim()));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+if (!localStorage.getItem(PIN_KEY)) {
+  document.getElementById('pinTitle').textContent = 'Créez votre Code PIN Personnel';
+  document.getElementById('pinDesc').textContent = 'Définissez votre code secret pour verrouiller les paramètres.';
+  document.getElementById('pinBtn').textContent = 'Créer mon code et ouvrir';
+} else if (sessionStorage.getItem('gac_pin_ok') === '1') {
+  ouvrir();
+}
+
+document.getElementById('pinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = document.getElementById('pinField').value.trim();
+  if (v.length < 4) return alert('Minimum 4 caractères.');
+  const h = await hashStr(v), saved = localStorage.getItem(PIN_KEY);
+  if (!saved || h === saved) {
+    if (!saved) localStorage.setItem(PIN_KEY, h);
+    sessionStorage.setItem('gac_pin_ok', '1'); ouvrir();
+  } else {
+    document.getElementById('pinErr').textContent = '❌ Code incorrect.';
+    document.getElementById('pinErr').style.display = 'block';
   }
+});
 
-  function initPinGate() {
-    const existingPin = localStorage.getItem(PIN_STORAGE_KEY);
-    if (!existingPin) {
-      document.getElementById('pinTitle').textContent = 'Créez votre Code PIN Directeur';
-      document.getElementById('pinDesc').textContent = 'Choisissez votre code secret personnel (4 à 8 chiffres ou lettres) pour verrouiller cette page.';
-      document.getElementById('pinBtn').textContent = 'Créer mon code et ouvrir';
-    } else if (sessionStorage.getItem('gac_pin_unlocked') === '1') {
-      ouvrirContenuParametres();
-    }
-  }
+function ouvrir() {
+  document.getElementById('pinGate').style.display = 'none';
+  document.getElementById('mainSet').style.display = 'block';
+  const slots = localStorage.getItem('gac_free_slots') ?? '5';
+  document.getElementById('freeSlotsInput').value = slots;
+  document.getElementById('freeSlotsLabel').textContent = slots + ' place(s) ouverte(s)';
+  charger();
+}
 
-  document.getElementById('pinForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const val = document.getElementById('pinField').value.trim();
-    const errEl = document.getElementById('pinError');
-    if (val.length < 4) {
-      errEl.textContent = 'Le code doit contenir au moins 4 caractères.';
-      errEl.style.display = 'block';
-      return;
-    }
+function sauverPlaces() {
+  const n = document.getElementById('freeSlotsInput').value;
+  localStorage.setItem('gac_free_slots', n);
+  document.getElementById('freeSlotsLabel').textContent = n + ' place(s) ouverte(s)';
+  alert('✅ Nombre de places gratuites mis à jour.');
+}
 
-    const hashed = await hashCodePin(val);
-    const savedHash = localStorage.getItem(PIN_STORAGE_KEY);
+async function charger() {
+  if (typeof window.dbLoadDirectorData !== 'function') { setTimeout(charger, 250); return; }
+  const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
+  allAff = affiliates || [];
+  const tot = orders.filter(o => o.status === 'Validée').reduce((s, o) => s + Number(o.amount || 0), 0);
+  const comm = allAff.reduce((s, a) => s + Number(a.commission || 0), 0);
+  const bal = allAff.reduce((s, a) => s + Number(a.balance || 0), 0);
+  const wd = withdrawals.filter(w => w.status === 'Payé').reduce((s, w) => s + Number(w.amount || 0), 0);
+  document.getElementById('totSite').textContent = fmt(tot);
+  document.getElementById('netSite').textContent = fmt(Math.max(0, tot - comm));
+  document.getElementById('totBal').textContent = fmt(bal);
+  document.getElementById('totWd').textContent = fmt(wd);
 
-    if (!savedHash) {
-      localStorage.setItem(PIN_STORAGE_KEY, hashed);
-      sessionStorage.setItem('gac_pin_unlocked', '1');
-      ouvrirContenuParametres();
-    } else if (hashed === savedHash) {
-      errEl.style.display = 'none';
-      sessionStorage.setItem('gac_pin_unlocked', '1');
-      ouvrirContenuParametres();
-    } else {
-      errEl.textContent = '❌ Code incorrect. Réessayez.';
-      errEl.style.display = 'block';
-      document.getElementById('pinField').value = '';
-    }
+  document.getElementById('affCount').textContent = allAff.length;
+  document.getElementById('cAll').textContent = allAff.length;
+  document.getElementById('cVip').textContent = allAff.filter(a => a.tier === 'vip').length;
+  document.getElementById('cSimple').textContent = allAff.filter(a => a.tier !== 'vip').length;
+  renderAff();
+}
+
+function setFiltreRang(r, btn) {
+  rangActuel = r;
+  document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAff();
+}
+
+function renderAff() {
+  const q = document.getElementById('searchAff').value.toLowerCase();
+  const list = allAff.filter(a => {
+    const matchRang = rangActuel === 'all' || (rangActuel === 'vip' ? a.tier === 'vip' : a.tier !== 'vip');
+    return matchRang && (a.name + ' ' + a.code + ' ' + a.phone).toLowerCase().includes(q);
   });
 
-  function ouvrirContenuParametres() {
-    document.getElementById('pinGate').style.display = 'none';
-    document.getElementById('settingsContent').style.display = 'block';
-    chargerControleDirecteur();
-  }
-
-  function verrouillerPin() {
-    sessionStorage.removeItem('gac_pin_unlocked');
-    location.reload();
-  }
-
-  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
-  let listeAffiliesCache = [];
-
-  async function chargerControleDirecteur() {
-    if (typeof window.dbLoadDirectorData !== 'function') {
-      setTimeout(chargerControleDirecteur, 300);
-      return;
-    }
-
-    const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
-    listeAffiliesCache = affiliates || [];
-
-    const commandesValidees = (orders || []).filter(o => o.status === 'Validée');
-    const sommeTotaleSite = commandesValidees.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-    const totalCommissions = listeAffiliesCache.reduce((sum, a) => sum + Number(a.commission || 0), 0);
-    const totalSoldesAffilies = listeAffiliesCache.reduce((sum, a) => sum + Number(a.balance || 0), 0);
-    const totalRetraitsPayes = (withdrawals || []).filter(w => w.status === 'Payé').reduce((sum, w) => sum + Number(w.amount || 0), 0);
-    const beneficeNet = Math.max(0, sommeTotaleSite - totalCommissions);
-
-    document.getElementById('totalSite').textContent = fmt(sommeTotaleSite);
-    document.getElementById('netSite').textContent = fmt(beneficeNet);
-    document.getElementById('totalAffBalances').textContent = fmt(totalSoldesAffilies);
-    document.getElementById('totalPaidWd').textContent = fmt(totalRetraitsPayes);
-    document.getElementById('affCount').textContent = listeAffiliesCache.length;
-
-    afficherAffilies();
-  }
-
-  function afficherAffilies() {
-    const filtre = document.getElementById('searchAff').value.toLowerCase();
-    const filtres = listeAffiliesCache.filter(a =>
+  document.getElementById('affList').innerHTML = list.length ? list.map(a => {
+    const isVip = a.tier === 'vip';
+    const isSusp = a.status === 'suspended';
+    return `<div class="aff-row">
+      <div>
+        <b>${a.name}</b> · <span style="color:#d97706;font-weight:700;">${a.code}</span>
