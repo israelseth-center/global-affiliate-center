@@ -1,14 +1,80 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapports — GAC</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><style>
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0; }
-  .stat { background: #0b1120; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 16px; text-align: center; color: #94a3b8; }
-  .stat b { font-size: 1.45rem; color: #fbbf24; display: block; margin-bottom: 4px; }
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapports — GAC</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script><style>
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+  .stat { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 18px; text-align: center; color: #475569; font-weight: 600; }
+  .stat b { font-size: 1.45rem; color: #111827; display: block; margin-bottom: 4px; }
+  @media print { header, .actions, .gac-wa-widget-btn, #gacAppInstallBanner { display: none !important; } }
 </style></head>
-<body><header><div class="brand">GAC <span>Rapports financiers</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="director.html">Directeur</a><a href="dashboard_v7.html">Dashboard V7</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header><main class="container"><div class="card"><h1>📊 Rapports financiers</h1><div id="r" class="stats"></div><div id="audit" style="margin-top:20px;"></div></div></main><script src="app.js"></script><script>const t=getTransactions()||[],o=getOrders()||[],w=getWithdrawals()||[];document.getElementById('r').innerHTML=`<div class="stat"><b>${money(o.reduce((s,x)=>s+(x.amount||x.total||0),0))}</b>Chiffre d'affaires</div><div class="stat"><b>${money(t.reduce((s,x)=>s+(x.commission||x.amount||0),0))}</b>Commissions</div><div class="stat"><b>${money(w.reduce((s,x)=>s+(x.amount||0),0))}</b>Retraits demandés</div><div class="stat"><b>${o.length}</b>Commandes</div>`;document.getElementById('audit').innerHTML='<h2>🛡️ Journal de sécurité</h2>'+((getAudit()||[]).map(a=>`<p>• ${new Date(a.date||a.at).toLocaleString('fr-FR')} — ${a.action}</p>`).join('')||'<p>Aucune activité enregistrée.</p>');</script>
+<body>
+<header>
+  <div class="brand">GAC <span>Rapports financiers</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
+    <a href="dashboard_v7.html">Dashboard V7</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 16px;background:#ef4444;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;">Déconnexion</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h1 style="margin-bottom:4px;">📊 Rapports financiers (En direct)</h1>
+        <p style="margin:0;">Synthèse officielle de votre plateforme Global Affiliate Center.</p>
+      </div>
+      <div class="actions" style="margin:0;">
+        <button class="btn secondary" onclick="chargerRapports()">🔄 Actualiser</button>
+        <button class="btn" onclick="window.print()">🖨️ Imprimer PDF</button>
+      </div>
+    </div>
+
+    <div id="r" class="stats">
+      <div class="stat"><b>Chargement...</b>Chiffre d'affaires</div>
+    </div>
+
+    <div id="audit" style="margin-top:24px;"></div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+async function chargerRapports() {
+  if (typeof window.dbLoadDirectorData !== 'function') {
+    setTimeout(chargerRapports, 250);
+    return;
+  }
+
+  const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
+  const validees = (orders || []).filter(o => o.status === 'Validée');
+  const caTotal = validees.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const commTotal = (affiliates || []).reduce((s, x) => s + Number(x.commission || 0), 0);
+  const wdTotal = (withdrawals || []).filter(w => w.status === 'Payé').reduce((s, x) => s + Number(x.amount || 0), 0);
+  const beneficeNet = Math.max(0, caTotal - commTotal);
+
+  document.getElementById('r').innerHTML = `
+    <div class="stat"><b>${money(caTotal)}</b>Chiffre d'affaires validé</div>
+    <div class="stat"><b style="color:#059669;">${money(beneficeNet)}</b>Bénéfice net GAC</div>
+    <div class="stat"><b style="color:#d97706;">${money(commTotal)}</b>Commissions affiliés</div>
+    <div class="stat"><b style="color:#2563eb;">${money(wdTotal)}</b>Retraits payés</div>
+    <div class="stat"><b>${orders.length}</b>Commandes totales</div>
+  `;
+
+  const logs = getAudit() || [];
+  document.getElementById('audit').innerHTML = '<h2>🛡️ Journal de sécurité</h2>' +
+    (logs.length
+      ? logs.slice(0, 15).map(a => `<p style="border-bottom:1px solid #f1f5f9;padding:6px 0;">• <small>${new Date(a.date || a.at).toLocaleString('fr-FR')}</small> — <b>${esc(a.action)}</b></p>`).join('')
+      : '<p>Aucune activité locale enregistrée.</p>');
+}
+
+chargerRapports();
+</script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
