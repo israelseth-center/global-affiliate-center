@@ -1,15 +1,73 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Exports</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script></head>
-<body><header><div class="brand">GAC <span>Exports</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="director.html">Directeur</a><a href="dashboard_v7.html">Dashboard V7</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header><main class="container"><div class="card"><h1>📊 Export des données</h1><p>Les exports ci-dessous produisent des fichiers CSV compatibles avec Excel.</p>
-<div class="actions"><button onclick="exportCSV('gac-ventes.csv',get(K.orders))">Exporter ventes</button>
-<button onclick="exportCSV('gac-affilies.csv',get(K.affiliates))">Exporter affiliés</button>
-<button onclick="exportCSV('gac-transactions.csv',get(K.transactions))">Exporter transactions</button>
-<button onclick="exportCSV('gac-retraits.csv',get(K.withdrawals))">Exporter retraits</button></div>
-<p style="margin-top:16px;">Pour les factures PDF et les paiements réels, un backend devra générer les documents et appeler les prestataires de paiement.</p></div></main><script src="app.js"></script>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Exports</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script></head>
+<body>
+<header>
+  <div class="brand">GAC <span>Exports Excel / CSV</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 16px;background:#ef4444;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;">Déconnexion</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="card">
+    <h1>📊 Export des données en direct (Supabase)</h1>
+    <p>Téléchargez vos registres officiels au format CSV compatible avec Microsoft Excel et Google Sheets.</p>
+    <div class="actions">
+      <button class="btn" onclick="exporterSupabase('ventes')">🛒 Exporter les commandes</button>
+      <button class="btn" onclick="exporterSupabase('affilies')">👥 Exporter les affiliés</button>
+      <button class="btn" onclick="exporterSupabase('retraits')">💸 Exporter les retraits</button>
+      <button class="btn secondary" onclick="exporterSupabase('produits')">🛍️ Exporter le catalogue</button>
+    </div>
+    <p id="exportStatus" style="margin-top:16px;font-weight:600;color:#059669;"></p>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+async function exporterSupabase(type) {
+  const st = document.getElementById('exportStatus');
+  if (typeof window.dbLoadDirectorData !== 'function') {
+    st.textContent = 'Connexion à Supabase en cours, réessayez dans 2 secondes...';
+    return;
+  }
+  st.textContent = 'Préparation du fichier Excel en cours...';
+
+  try {
+    if (type === 'produits') {
+      const prods = await window.dbLoadProducts();
+      const cleanProds = prods.map(({ image, ...reste }) => reste);
+      exportCSV('gac-catalogue-produits.csv', cleanProds);
+      st.textContent = `✅ Export terminé (${cleanProds.length} produit(s)).`;
+      return;
+    }
+
+    const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
+
+    if (type === 'ventes') {
+      exportCSV('gac-commandes-supabase.csv', orders);
+      st.textContent = `✅ Export terminé (${orders.length} commande(s)).`;
+    } else if (type === 'affilies') {
+      // Exclut la photo base64 et le hash PIN pour un fichier Excel propre et léger
+      const cleanAff = affiliates.map(({ avatar, pin_hash, ...reste }) => reste);
+      exportCSV('gac-affilies-supabase.csv', cleanAff);
+      st.textContent = `✅ Export terminé (${cleanAff.length} affilié(s)).`;
+    } else if (type === 'retraits') {
+      exportCSV('gac-retraits-supabase.csv', withdrawals);
+      st.textContent = `✅ Export terminé (${withdrawals.length} retrait(s)).`;
+    }
+  } catch (err) {
+    st.textContent = '❌ Erreur lors de l’export : ' + err.message;
+  }
+}
+</script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
