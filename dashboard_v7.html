@@ -1,26 +1,81 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC V7 — Directeur</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script></head>
-<body><header class="top"><div class="brand">GAC V7 <span>Dashboard</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="director.html">Directeur</a><a href="settings_v7.html">Paramètres</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header>
-<main class="container"><h1>📈 Tableau de bord directeur</h1><p>Vue centralisée des ventes, commissions, retraits, stock et sécurité.</p>
-<section class="grid">
-<div class="card"><small>Chiffre d'affaires</small><h2 id="ca">0 FCFA</h2></div><div class="card"><small>Commissions</small><h2 id="comm">0 FCFA</h2></div>
-<div class="card"><small>Commandes</small><h2 id="ord">0</h2></div><div class="card"><small>Stock faible</small><h2 id="low">0</h2></div>
-</section>
-<section class="card"><h2>💸 Retraits</h2><div id="withdrawals"></div></section>
-<section class="card"><h2>📦 Commandes récentes</h2><div id="orders"></div></section>
-<section class="card"><h2>🛡️ Journal de sécurité</h2><div id="audit"></div></section>
-</main><script src="app.js"></script><script>
-const M=n=>new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA'; const O=get(K.orders),T=get(K.transactions),P=get(K.products),W=get(K.withdrawals);
-ca.textContent=M(O.reduce((s,x)=>s+x.total,0));comm.textContent=M(T.reduce((s,x)=>s+x.amount,0));ord.textContent=O.length;low.textContent=P.filter(x=>x.stock<=Number((get(K.settings)[0]||{}).lowStock||5)).length;
-withdrawals.innerHTML=W.map(w=>`<p><b>${esc(w.affiliateName)}</b> — ${M(w.amount)} — ${esc(w.status)} ${w.status==='En attente'?`<button onclick="processW('${w.id}',1)">Valider</button> <button onclick="processW('${w.id}',0)">Refuser</button>`:''}</p>`).join('')||'<p>Aucun retrait.</p>';
-orders.innerHTML=O.slice(0,10).map(o=>`<p>#${o.id} — ${esc(o.productName)} — ${M(o.total)} — ${esc(o.status)} — ${esc(o.paymentMethod)}</p>`).join('')||'<p>Aucune commande.</p>';
-audit.innerHTML=get(K.audit).slice(0,15).map(a=>`<p><small>${new Date(a.at).toLocaleString()}</small> — ${esc(a.action)} — ${esc(a.detail)}</p>`).join('');
-function processW(id,ok){approveWithdrawal(id,!!ok);location.reload();}
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Tableau de bord Directeur</title><link rel="stylesheet" href="styles.css"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script></head>
+<body>
+<header class="top">
+  <div class="brand">GAC <span>Dashboard Directeur</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="director.html">Directeur</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 16px;background:#ef4444;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;">Déconnexion</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+    <div>
+      <h1 style="margin-bottom:4px;">📈 Tableau de bord Directeur</h1>
+      <p style="margin:0;">Vue centralisée en direct des ventes, commissions, retraits et stocks.</p>
+    </div>
+    <button class="btn secondary" onclick="chargerDashboard()">🔄 Actualiser</button>
+  </div>
+
+  <section class="grid">
+    <div class="card"><small>💰 Chiffre d'affaires validé</small><h2 id="ca">0 FCFA</h2></div>
+    <div class="card"><small>🤝 Commissions affiliés</small><h2 id="comm" style="color:#d97706;">0 FCFA</h2></div>
+    <div class="card"><small>🛒 Commandes totales</small><h2 id="ord">0</h2></div>
+    <div class="card"><small>⚠️ Alertes stock faible</small><h2 id="low" style="color:#ef4444;">0</h2></div>
+  </section>
+
+  <section class="card"><h2>💸 Demandes de retrait (En direct)</h2><div id="withdrawals">Chargement...</div></section>
+  <section class="card"><h2>📦 Commandes récentes (En direct)</h2><div id="orders">Chargement...</div></section>
+  <section class="card"><h2>🛡️ Journal de sécurité</h2><div id="audit"></div></section>
+</main>
+
+<script src="app.js"></script>
+<script>
+const M = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+
+async function chargerDashboard() {
+  if (typeof window.dbLoadDirectorData !== 'function' || typeof window.dbLoadProducts !== 'function') {
+    setTimeout(chargerDashboard, 250);
+    return;
+  }
+
+  const [{ orders, affiliates, withdrawals }, products] = await Promise.all([
+    window.dbLoadDirectorData(),
+    window.dbLoadProducts()
+  ]);
+
+  const validees = orders.filter(o => o.status === 'Validée');
+  const seuilStock = Number(((get(K.settings) || [])[0] || {}).lowStock || 5);
+
+  document.getElementById('ca').textContent = M(validees.reduce((s, x) => s + Number(x.amount || 0), 0));
+  document.getElementById('comm').textContent = M(affiliates.reduce((s, x) => s + Number(x.commission || 0), 0));
+  document.getElementById('ord').textContent = orders.length;
+  document.getElementById('low').textContent = products.filter(x => Number(x.stock || 0) <= seuilStock).length;
+
+  document.getElementById('withdrawals').innerHTML = withdrawals.length
+    ? withdrawals.slice(0, 10).map(w => `<p style="border-bottom:1px solid #f1f5f9;padding:8px 0;"><b>${esc(w.affiliate_name)}</b> (${esc(w.affiliate_code)}) — <b>${M(w.amount)}</b> — ${esc(w.payment_method)} (${esc(w.phone)}) · <span style="color:${w.status === 'Payé' ? '#059669' : '#d97706'};font-weight:700;">${esc(w.status)}</span></p>`).join('')
+    : '<p>Aucune demande de retrait enregistrée.</p>';
+
+  document.getElementById('orders').innerHTML = orders.length
+    ? orders.slice(0, 10).map(o => `<p style="border-bottom:1px solid #f1f5f9;padding:8px 0;"><b>${esc(o.product_name)}</b> — <b>${M(o.amount)}</b> — Client : ${esc(o.client_name)} (${esc(o.payment_method)}) · <span style="color:${o.status === 'Validée' ? '#059669' : '#d97706'};font-weight:700;">${esc(o.status)}</span></p>`).join('')
+    : '<p>Aucune commande enregistrée.</p>';
+
+  const logs = get(K.audit) || [];
+  document.getElementById('audit').innerHTML = logs.length
+    ? logs.slice(0, 15).map(a => `<p><small>${new Date(a.at || a.date).toLocaleString('fr-FR')}</small> — <b>${esc(a.action)}</b> ${a.detail ? '— ' + esc(a.detail) : ''}</p>`).join('')
+    : '<p>Aucune activité récente dans le journal.</p>';
+}
+
+chargerDashboard();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
