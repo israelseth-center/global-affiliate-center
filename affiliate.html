@@ -7,37 +7,23 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.json">
 <style>
-  .pin-box {
-    max-width: 420px; margin: 50px auto; background: #ffffff;
-    border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px 24px; text-align: center;
-  }
-  .aff-avatar {
-    width: 76px; height: 76px; border-radius: 50%; object-fit: cover;
-    border: 2.5px solid #f59e0b; background: #f1f5f9;
-  }
+  .pin-box { max-width: 420px; margin: 50px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px 24px; text-align: center; }
+  .aff-avatar { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2.5px solid #f59e0b; background: #f1f5f9; }
   .linkbox { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .linkbox input { flex: 1; min-width: 220px; margin: 0; }
-  .btn-wa-share { background: #25d366 !important; color: #ffffff !important; }
-  .tx-row {
-    border-bottom: 1px solid #f1f5f9; padding: 12px 0;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-  }
+  .btn-wa { background: #25d366 !important; color: #fff !important; }
+  .tx-row { border-bottom: 1px solid #f1f5f9; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge-vip { background: #fef3c7; color: #b45309; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">GAC <span>Espace affilié</span></div>
   <nav>
-    <a href="index.html">Accueil</a>
-    <a href="products.html">Catalogue</a>
-    <a href="orders.html">Commander</a>
-    <a href="mlm.html">Réseau MLM</a>
-    <a href="support.html">Centre d'aide</a>
+    <a href="index.html">Accueil</a><a href="products.html">Catalogue</a><a href="orders.html">Commander</a><a href="mlm.html">Réseau MLM</a><a href="support.html">Aide</a>
   </nav>
 </header>
 
-<!-- Écran de connexion par Code Affilié + Code Secret -->
 <div id="affLoginGate" class="pin-box">
   <div style="font-size:2.2rem;margin-bottom:8px;">🔐</div>
   <h2>Connexion Espace Affilié</h2>
@@ -51,184 +37,139 @@
   <p style="margin-top:16px;font-size:0.9rem;">Pas encore inscrit ? <a href="register.html">Créer un compte affilié</a></p>
 </div>
 
-<!-- Tableau de bord affilié (affiché après vérification du code) -->
 <main id="affMainContent" class="container" style="display:none;">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
       <div style="display:flex;align-items:center;gap:16px;">
         <div style="text-align:center;">
           <img id="affAvatarImg" class="aff-avatar" src="logo-gac.png" alt="Profil">
-          <label style="display:block;font-size:0.78rem;color:#d97706;font-weight:700;cursor:pointer;margin-top:4px;">📷 Changer
-            <input type="file" id="changeAvatarInput" accept="image/*" style="display:none;">
-          </label>
+          <label style="display:block;font-size:0.78rem;color:#d97706;font-weight:700;cursor:pointer;margin-top:4px;">📷 Changer<input type="file" id="changeAvatarInput" accept="image/*" style="display:none;"></label>
         </div>
         <div>
           <h1 id="hello" style="margin-bottom:4px;">Mon espace partenaire</h1>
-          <p style="margin:0;">Code affilié : <b id="code" style="color:#d97706;font-size:1.15rem;">—</b></p>
+          <p style="margin:0;">Code : <b id="code" style="color:#d97706;font-size:1.1rem;">—</b> <span id="tierBadge" class="badge-vip">Affilié</span></p>
         </div>
       </div>
       <button class="btn secondary" style="padding:8px 16px;" onclick="deconnecterAffilie()">🚪 Déconnexion</button>
     </div>
-
     <div class="linkbox">
-      <input id="link" readonly placeholder="Chargement de votre lien...">
-      <button class="btn" id="btnCopyLink" onclick="copierLienAffilie()">📋 Copier le lien</button>
-      <button class="btn btn-wa-share" onclick="partagerSurWhatsApp()">📲 Partager sur WhatsApp</button>
+      <input id="link" readonly>
+      <button class="btn" id="btnCopyLink" onclick="copierLien()">📋 Copier</button>
+      <button class="btn btn-wa" onclick="partagerWa()">📲 WhatsApp</button>
     </div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>💰 Portefeuille (En direct)</h2>
+      <h2>💰 Portefeuille</h2>
       <p>Solde disponible : <b id="balance" style="color:#d97706;font-size:1.35rem;">0 FCFA</b></p>
-      <p>Commission totale cumulée : <b id="commission" style="color:#059669;">0 FCFA</b></p>
-
+      <p>Commission totale : <b id="commission" style="color:#059669;">0 FCFA</b></p>
       <form id="wdForm" style="margin-top:14px;border-top:1px solid #f1f5f9;padding-top:14px;">
-        <label style="font-size:0.9rem;">Montant à retirer (FCFA) :</label>
-        <input type="number" id="wdAmount" placeholder="Ex: 5000" min="500" required>
-        <label style="font-size:0.9rem;">Opérateur Mobile Money :</label>
-        <select id="wdMethod">
-          <option value="Mixx by Yas">📱 Mixx by Yas</option>
-          <option value="Flooz">📲 Flooz</option>
-        </select>
-        <label style="font-size:0.9rem;">Numéro de réception :</label>
-        <input type="tel" id="wdPhone" placeholder="Ex: 90 00 00 00" required>
+        <input type="number" id="wdAmount" placeholder="Montant à retirer (FCFA)" min="500" required>
+        <select id="wdMethod"><option value="Mixx by Yas">📱 Mixx by Yas</option><option value="Flooz">📲 Flooz</option></select>
+        <input type="tel" id="wdPhone" placeholder="Numéro de réception" required>
         <button class="btn" id="btnWdSubmit" type="submit" style="width:100%;">🏦 Demander le retrait</button>
       </form>
     </div>
-
     <div class="card">
-      <h2>📊 Performances réseau</h2>
-      <p id="performance">Partagez votre lien unique pour suivre vos ventes en temps réel.</p>
-      <a class="btn secondary" href="products.html">🛍️ Voir le catalogue à promouvoir</a>
+      <h2>📊 Performances</h2>
+      <p id="performance">Partagez votre lien unique pour suivre vos ventes.</p>
+      <a class="btn secondary" href="products.html">🛍️ Catalogue à promouvoir</a>
     </div>
   </div>
 
-  <div class="card">
-    <h2>🧾 Ventes enregistrées via mon lien</h2>
-    <div id="mytx">Chargement de vos transactions...</div>
-  </div>
-
-  <div class="card">
-    <h2>🏦 Historique de mes retraits</h2>
-    <div id="mywd">Chargement de vos retraits...</div>
-  </div>
+  <div class="card"><h2>🧾 Ventes via mon lien</h2><div id="mytx">Chargement...</div></div>
+  <div class="card"><h2>🏦 Mes retraits</h2><div id="mywd">Chargement...</div></div>
 </main>
+
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong> · Fondateur : HOUNKPATI ISRAËL SETH · © 2026</div>
+</footer>
 
 <script src="app.js"></script>
 <script type="module" src="supabase-db.js"></script>
 <script>
-  let currentAffiliateObj = null;
-  const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+let curAff = null;
+const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
 
-  async function hashAffPin(pin) {
-    const data = new TextEncoder().encode('GAC_AFF_' + pin.trim());
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function hashPin(p) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('GAC_AFF_' + p.trim()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+document.getElementById('affLoginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = document.getElementById('loginAffCode').value.trim();
+  const p = document.getElementById('loginAffPin').value.trim();
+  const err = document.getElementById('affLoginErr');
+  const btn = document.getElementById('btnAffLogin');
+  if (typeof window.dbLoadAffiliateData !== 'function') { err.textContent = 'Patientez 2s...'; err.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Vérification...';
+  const { affiliate } = await window.dbLoadAffiliateData(c);
+  if (!affiliate || affiliate.status === 'suspended') {
+    err.textContent = !affiliate ? '❌ Code affilié introuvable.' : '⛔ Compte déconnecté par la direction.';
+    err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Ouvrir mon espace'; return;
   }
-
-  function afficherLienPourCode(code) {
-    document.getElementById('code').textContent = code;
-    const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
-    document.getElementById('link').value = baseSite + '?ref=' + encodeURIComponent(code);
+  if (affiliate.pin_hash && (await hashPin(p)) !== affiliate.pin_hash) {
+    err.textContent = '❌ Code secret incorrect.'; err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Ouvrir mon espace'; return;
   }
+  localStorage.setItem('gac_affiliate_code', affiliate.code);
+  sessionStorage.setItem('gac_aff_unlocked_' + affiliate.code, '1');
+  chargerEspace(affiliate.code);
+});
 
-  document.getElementById('affLoginForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const code = document.getElementById('loginAffCode').value.trim();
-    const pin = document.getElementById('loginAffPin').value.trim();
-    const errEl = document.getElementById('affLoginErr');
-    const btn = document.getElementById('btnAffLogin');
+async function chargerEspace(cReq) {
+  const code = cReq || localStorage.getItem('gac_affiliate_code');
+  if (!code || sessionStorage.getItem('gac_aff_unlocked_' + code) !== '1') {
+    if (code) document.getElementById('loginAffCode').value = code;
+    return;
+  }
+  if (typeof window.dbLoadAffiliateData !== 'function') { setTimeout(() => chargerEspace(code), 250); return; }
+  const { affiliate, orders, withdrawals } = await window.dbLoadAffiliateData(code);
+  curAff = affiliate;
+  if (!affiliate || affiliate.status === 'suspended') { deconnecterAffilie(); return; }
 
-    if (typeof window.dbLoadAffiliateData !== 'function') {
-      errEl.textContent = 'Connexion au serveur en cours, réessayez dans 2 secondes...';
-      errEl.style.display = 'block';
-      return;
-    }
+  document.getElementById('affLoginGate').style.display = 'none';
+  document.getElementById('affMainContent').style.display = 'block';
+  document.getElementById('code').textContent = affiliate.code;
+  document.getElementById('tierBadge').textContent = affiliate.tier === 'vip' ? '👑 Affilié VIP' : 'Affilié Simple';
+  document.getElementById('link').value = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html?ref=' + encodeURIComponent(affiliate.code)].join('/');
+  document.getElementById('hello').textContent = 'Bienvenue, ' + affiliate.name;
+  document.getElementById('balance').textContent = fmt(affiliate.balance);
+  document.getElementById('commission').textContent = fmt(affiliate.commission);
+  if (affiliate.avatar) document.getElementById('affAvatarImg').src = affiliate.avatar;
+  if (affiliate.phone && !document.getElementById('wdPhone').value) document.getElementById('wdPhone').value = affiliate.phone;
 
-    btn.disabled = true;
-    btn.textContent = 'Vérification...';
+  const val = orders.filter(o => o.status === 'Validée').length;
+  document.getElementById('performance').innerHTML = `<b>${orders.length}</b> commande(s), dont <b style="color:#059669;">${val} validée(s)</b>.`;
+  document.getElementById('mytx').innerHTML = orders.length ? orders.map(o => `<div class="tx-row"><div><b>${o.product_name}</b> · <small>${o.client_name}</small></div><div><b>${fmt(o.amount)}</b> — ${o.status === 'Validée' ? '<span style="color:#059669;">✅ Validée</span>' : '<span style="color:#d97706;">⏳ En attente</span>'}</div></div>`).join('') : '<p>Aucune vente.</p>';
+  document.getElementById('mywd').innerHTML = withdrawals.length ? withdrawals.map(w => `<div class="tx-row"><div><b>${fmt(w.amount)}</b> · <small>${w.payment_method} (${w.phone})</small></div><div>${w.status === 'Payé' ? '<span style="color:#059669;">✅ Payé</span>' : '<span style="color:#d97706;">⏳ En attente</span>'}</div></div>`).join('') : '<p>Aucun retrait.</p>';
+}
 
-    const { affiliate } = await window.dbLoadAffiliateData(code);
-    if (!affiliate) {
-      errEl.textContent = '❌ Code affilié introuvable.';
-      errEl.style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Ouvrir mon espace';
-      return;
-    }
+document.getElementById('changeAvatarInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f || !curAff) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = async () => {
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, 160, 160);
+      const url = c.toDataURL('image/jpeg', 0.8);
+      document.getElementById('affAvatarImg').src = url;
+      await window.dbUpdateAffiliateAvatar(curAff.code, url);
+      alert('✅ Photo mise à jour !');
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+});
 
-    if (affiliate.status === 'suspended') {
-      errEl.textContent = '⛔ Ce compte a été déconnecté par la direction.';
-      errEl.style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Ouvrir mon espace';
-      return;
-    }
+function deconnecterAffilie() {
+  const c = localStorage.getItem('gac_affiliate_code');
+  if (c) sessionStorage.removeItem('gac_aff_unlocked_' + c);
+  localStorage.removeItem('gac_affiliate_code');
+  location.reload();
+}
 
-    const enteredHash = await hashAffPin(pin);
-    if (affiliate.pin_hash && enteredHash !== affiliate.pin_hash) {
-      errEl.textContent = '❌ Code secret incorrect.';
-      errEl.style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Ouvrir mon espace';
-      return;
-    }
-
-    localStorage.setItem('gac_affiliate_code', affiliate.code);
-    sessionStorage.setItem('gac_aff_unlocked_' + affiliate.code, '1');
-    chargerEspaceSupabase(affiliate.code);
-  });
-
-  async function chargerEspaceSupabase(codeRecherche) {
-    const code = codeRecherche || localStorage.getItem('gac_affiliate_code');
-    if (!code || sessionStorage.getItem('gac_aff_unlocked_' + code) !== '1') {
-      if (code) document.getElementById('loginAffCode').value = code;
-      return;
-    }
-
-    if (typeof window.dbLoadAffiliateData !== 'function') {
-      setTimeout(() => chargerEspaceSupabase(code), 250);
-      return;
-    }
-
-    const { affiliate, orders, withdrawals } = await window.dbLoadAffiliateData(code);
-    currentAffiliateObj = affiliate;
-
-    if (affiliate) {
-      if (affiliate.status === 'suspended') {
-        deconnecterAffilie();
-        return;
-      }
-
-      document.getElementById('affLoginGate').style.display = 'none';
-      document.getElementById('affMainContent').style.display = 'block';
-      afficherLienPourCode(affiliate.code);
-
-      document.getElementById('hello').textContent = 'Bienvenue, ' + affiliate.name;
-      document.getElementById('balance').textContent = fmt(affiliate.balance);
-      document.getElementById('commission').textContent = fmt(affiliate.commission);
-      if (affiliate.avatar) document.getElementById('affAvatarImg').src = affiliate.avatar;
-      if (affiliate.phone && !document.getElementById('wdPhone').value) {
-        document.getElementById('wdPhone').value = affiliate.phone;
-      }
-    }
-
-    const validees = orders.filter(o => o.status === 'Validée').length;
-    document.getElementById('performance').innerHTML = `<strong>${orders.length}</strong> commande(s) générée(s) via votre lien, dont <strong style="color:#059669;">${validees} validée(s)</strong> par la direction.`;
-
-    document.getElementById('mytx').innerHTML = orders.length
-      ? orders.map(o => {
-          const badge = o.status === 'Validée'
-            ? '<span style="color:#059669;font-weight:700;">✅ Validée</span>'
-            : '<span style="color:#d97706;font-weight:600;">⏳ En attente</span>';
-          return `<div class="tx-row">
-            <div><strong>${o.product_name}</strong> · <small style="color:#64748b;">Client : ${o.client_name}</small></div>
-            <div><b>${fmt(o.amount)}</b> — ${badge}</div>
-          </div>`;
-        }).join('')
-      : '<p>Aucune vente enregistrée via votre lien pour le moment.</p>';
-
-    document.getElementById('mywd').innerHTML = withdrawals.length
-      ? withdrawals.map(w => {
-          const badge = w.status === 'Payé'
+document.getElementById('wdForm').addEventListener('submit', async e => {
