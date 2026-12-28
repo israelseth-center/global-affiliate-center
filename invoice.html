@@ -1,19 +1,108 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Facture</title><link rel="stylesheet" href="styles.css"><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Facture Officielle</title><link rel="stylesheet" href="styles.css"><style>
+  .inv-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 18px; }
+  .inv-badge { background: #dcfce7; color: #166534; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
   @media print {
     body { background: #ffffff !important; color: #000000 !important; }
-    .card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #000000 !important; }
-    h1, h2, p, b, strong { color: #000000 !important; }
-    header, button, .gac-whatsapp-float { display: none !important; }
+    .card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    header, .actions, .gac-wa-widget-btn, .gac-wa-box, #gacAppInstallBanner { display: none !important; }
   }
 </style></head>
-<body><header><div class="brand">GAC <span>Facturation</span></div><nav><a href="index.html">Accueil</a><a href="products.html">Produits</a><a href="orders.html">Commander</a><a href="support.html">Support</a></nav></header><main class="container"><section class="card" id="invoice"><h1>🧾 GAC — FACTURE OFFICIELLE</h1><div id="body"></div></section><div class="actions"><button onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button><a class="btn secondary" href="orders.html">Nouvelle commande</a></div></main><script src="app.js"></script><script>
-const id=new URLSearchParams(location.search).get('id'),o=get(K.orders).find(x=>x.id===id);if(o)body.innerHTML=`<p><b>Facture :</b> ${esc(o.id)}</p><p>Date : ${new Date(o.createdAt).toLocaleString()}</p><hr style="border-color:rgba(245,158,11,0.25);margin:14px 0;"><p><b>Client :</b> ${esc(o.customerName)}</p><p><b>Téléphone :</b> ${esc(o.phone)}</p><p><b>Adresse :</b> ${esc(o.address)}</p><hr style="border-color:rgba(245,158,11,0.25);margin:14px 0;"><p><b>Produit :</b> ${esc(o.productName)} × ${o.qty}</p><p>Sous-total : ${money(o.subtotal)}</p><p>Réduction : ${money(o.discount)}</p><p>Livraison : ${money(Number(o.total)-Number(o.subtotal)+Number(o.discount))}</p><h2 style="margin-top:12px;">Total : ${money(o.total)}</h2><p><b>Paiement :</b> ${esc(o.paymentMethod)} — ${esc(o.paymentStatus)}</p>`;else body.textContent='Commande introuvable';
+<body>
+<header>
+  <div class="brand">GAC <span>Facturation</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catalogue</a>
+    <a href="orders.html">Commander</a>
+    <a href="support.html">Centre d'aide</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="card" id="invoice">
+    <div class="inv-header">
+      <div>
+        <h1 style="margin-bottom:4px;">🧾 FACTURE OFFICIELLE GAC</h1>
+        <small style="color:#64748b;">Global Affiliate Center · Lomé, Togo · +228 90 02 45 14</small>
+      </div>
+      <span id="invStatus" class="inv-badge">Vérifiée</span>
+    </div>
+    <div id="body">Chargement des détails de la facture...</div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+    <a class="btn secondary" href="orders.html">Nouvelle commande</a>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
+<script>
+async function chargerFacture() {
+  const id = new URLSearchParams(location.search).get('id');
+  const bodyEl = document.getElementById('body');
+
+  // 1. Recherche d'abord dans les commandes locales récentes
+  const localO = (get(K.orders) || []).find(x => String(x.id) === String(id));
+  if (localO) {
+    const client = localO.nom || localO.customerName || 'Client GAC';
+    const tel = localO.tel || localO.phone || '—';
+    const prod = localO.produit || localO.productName || 'Article GAC';
+    const total = Number(localO.montant || localO.total || 0);
+    const mode = localO.methode || localO.paymentMethod || 'Mixx by Yas / Flooz';
+    const ref = localO.refTx || '—';
+    const dateTxt = new Date(localO.date || localO.createdAt || Date.now()).toLocaleString('fr-FR');
+
+    document.getElementById('invStatus').textContent = localO.status || 'Enregistrée';
+    bodyEl.innerHTML = `
+      <p><b>Référence facture :</b> ${esc(localO.id)}</p>
+      <p><b>Date d'émission :</b> ${dateTxt}</p>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+      <p><b>Client :</b> ${esc(client)}</p>
+      <p><b>Téléphone WhatsApp :</b> ${esc(tel)}</p>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+      <p><b>Désignation :</b> ${esc(prod)}</p>
+      <p><b>Mode de paiement :</b> ${esc(mode)} (Réf. SMS : ${esc(ref)})</p>
+      <h2 style="margin-top:16px;color:#111827;">Total réglé : ${money(total)}</h2>
+    `;
+    return;
+  }
+
+  // 2. Sinon recherche dans Supabase par ID
+  if (id && typeof window.dbLoadDirectorData === 'function') {
+    const { orders } = await window.dbLoadDirectorData();
+    const sbO = (orders || []).find(x => String(x.id) === String(id));
+    if (sbO) {
+      document.getElementById('invStatus').textContent = sbO.status || 'Validée';
+      bodyEl.innerHTML = `
+        <p><b>Référence facture :</b> ${esc(sbO.id)}</p>
+        <p><b>Date :</b> ${new Date(sbO.created_at).toLocaleString('fr-FR')}</p>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+        <p><b>Client :</b> ${esc(sbO.client_name)}</p>
+        <p><b>Téléphone :</b> ${esc(sbO.client_phone)}</p>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+        <p><b>Désignation :</b> ${esc(sbO.product_name)}</p>
+        <p><b>Mode de paiement :</b> ${esc(sbO.payment_method)} (Réf. SMS : ${esc(sbO.tx_ref)})</p>
+        <h2 style="margin-top:16px;color:#111827;">Total réglé : ${money(sbO.amount)}</h2>
+      `;
+      return;
+    }
+  } else if (id) {
+    setTimeout(chargerFacture, 250);
+    return;
+  }
+
+  bodyEl.innerHTML = '<p>Aucune facture sélectionnée. Passez d’abord une commande sur <a href="orders.html">Commander</a>.</p>';
+}
+
+chargerFacture();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
