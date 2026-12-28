@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /director.html
+Disallow: /settings_v7.html
+Disallow: /dashboard_v7.html
+Disallow: /management.html
+Disallow: /maintenance.html
+Disallow: /exports.html
+Disallow: /reports.html
+Disallow: /production.html
+Disallow: /production-v12.html
+
+Sitemap: https://github.io
