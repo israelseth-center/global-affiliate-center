@@ -23,6 +23,9 @@
 
 <main class="container narrow">
   <div class="card">
+    <div style="text-align:center;margin-bottom:10px;">
+      <span id="slotsBadge" style="background:#fef3c7;color:#b45309;padding:5px 14px;border-radius:999px;font-size:0.85rem;font-weight:800;">🎁 Inscription Gratuite : 5 places ouvertes</span>
+    </div>
     <h1 style="text-align:center;">🚀 Créer mon compte affilié</h1>
     <p style="text-align:center;">Ajoutez votre photo, définissez votre code secret et recevez votre confirmation immédiate.</p>
 
@@ -35,15 +38,16 @@
       </div>
 
       <label>Nom complet *<input name="name" placeholder="Ex: Koffi Mensah" required></label>
-      <label>Numéro de téléphone (WhatsApp / SMS) *<input type="tel" name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
+      <label>Numéro de téléphone (SMS / WhatsApp) *<input type="tel" name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
       <label>Pays *<input name="country" required value="Togo"></label>
       <label>Adresse e-mail *<input type="email" name="email" placeholder="exemple@gmail.com" required></label>
       <label>Code secret de votre espace affilié (4 à 8 chiffres/lettres) *<input type="password" name="pin" placeholder="Ex: 1234" minlength="4" required></label>
 
-      <label>Recevoir ma confirmation par :
+      <label>Recevoir mon message de confirmation par :
         <select name="confirmChannel">
-          <option value="whatsapp">📲 WhatsApp / Téléphone</option>
-          <option value="email">📧 Adresse E-mail</option>
+          <option value="sms">📱 SMS sur mon numéro de téléphone</option>
+          <option value="email">📧 Message par E-mail</option>
+          <option value="whatsapp">📲 WhatsApp officiel GAC</option>
         </select>
       </label>
 
@@ -55,7 +59,7 @@
       <p id="msg" style="color:#064e3b;margin-bottom:14px;"></p>
       <div class="actions">
         <a class="btn" href="affiliate.html">🔐 Ouvrir mon espace affilié</a>
-        <a class="btn secondary" id="btnConfirmChannel" target="_blank">📩 Voir ma confirmation</a>
+        <a class="btn secondary" id="btnConfirmChannel" target="_blank">📩 Renvoyer ma confirmation</a>
       </div>
     </div>
   </div>
@@ -64,9 +68,11 @@
 <script src="app.js"></script>
 <script type="module" src="supabase-db.js"></script>
 <script>
+  const slots = localStorage.getItem('gac_free_slots') ?? '5';
+  document.getElementById('slotsBadge').textContent = `🎁 Inscription Gratuite : ${slots} place(s) ouverte(s)`;
+
   let avatarBase64 = '';
 
-  // Compression automatique de la photo de profil (180x180 px) pour un chargement rapide
   document.getElementById('avatarInput').addEventListener('change', function (e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -118,55 +124,76 @@
       code: codeGenere,
       avatar: avatarBase64,
       pin_hash: pinHashed,
+      tier: 'simple',
       status: 'active',
       clicks: 0, sales: 0, commission: 0, balance: 0,
       createdAt: new Date().toISOString()
     };
 
-    if (typeof getAffiliates === 'function' && typeof saveAffiliates === 'function') {
-      const list = getAffiliates();
-      list.push(a);
-      saveAffiliates(list);
+    try {
+      if (typeof getAffiliates === 'function' && typeof saveAffiliates === 'function') {
+        const list = getAffiliates();
+        list.push(a);
+        saveAffiliates(list);
+      }
+
+      if (typeof window.dbSaveAffiliate === 'function') {
+        await window.dbSaveAffiliate(a);
+      }
+
+      // Décrémente automatiquement le compteur des places gratuites
+      const curSlots = Number(localStorage.getItem('gac_free_slots') ?? '5');
+      if (curSlots > 0) {
+        const nextSlots = curSlots - 1;
+        localStorage.setItem('gac_free_slots', String(nextSlots));
+        document.getElementById('slotsBadge').textContent = `🎁 Inscription Gratuite : ${nextSlots} place(s) ouverte(s)`;
+      }
+
+      localStorage.setItem('gac_current_affiliate', a.id);
+      localStorage.setItem('gac_affiliate_code', a.code);
+      sessionStorage.setItem('gac_aff_unlocked_' + a.code, '1');
+
+      const lienPartenaire = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html?ref=' + encodeURIComponent(a.code)].join('/');
+      const texteConfirmation =
+        "✅ CONFIRMATION D'INSCRIPTION — GAC\n" +
+        "Bienvenue " + a.name + " !\n" +
+        "• Votre Code Affilié : " + a.code + "\n" +
+        "• Votre Code Secret d'accès : " + pinBrut + "\n" +
+        "• Votre Lien Partenaire : " + lienPartenaire;
+
+      const btnConfirm = document.getElementById('btnConfirmChannel');
+      if (canal === 'email') {
+        const mailUrl = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('Confirmation inscription GAC — Code ' + a.code) + '&body=' + encodeURIComponent(texteConfirmation);
+        btnConfirm.href = mailUrl;
+        btnConfirm.textContent = '📧 Ouvrir ma confirmation E-mail';
+        window.location.href = mailUrl;
+      } else if (canal === 'sms') {
+        const smsUrl = 'sms:' + encodeURIComponent(a.phone) + '?body=' + encodeURIComponent(texteConfirmation);
+        btnConfirm.href = smsUrl;
+        btnConfirm.textContent = '📱 Ouvrir ma confirmation SMS';
+        window.location.href = smsUrl;
+      } else {
+        const waUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texteConfirmation)].join('/');
+        btnConfirm.href = waUrl;
+        btnConfirm.textContent = '📲 Recevoir sur WhatsApp';
+        window.open(waUrl, '_blank');
+      }
+
+      document.getElementById('msg').innerHTML =
+        'Bienvenue <strong>' + a.name + '</strong> ! Notez bien vos identifiants :<br>' +
+        '• Code Affilié : <strong style="color:#d97706;">' + a.code + '</strong><br>' +
+        '• Code Secret d’accès : <strong>' + pinBrut + '</strong>';
+
+      document.getElementById('msgBox').style.display = 'block';
+      e.target.reset();
+      document.getElementById('previewImg').src = 'logo-gac.png';
+      avatarBase64 = '';
+    } catch (err) {
+      alert('Erreur lors de l’inscription : ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Créer mon compte & recevoir ma confirmation';
     }
-
-    if (typeof window.dbSaveAffiliate === 'function') {
-      await window.dbSaveAffiliate(a);
-    }
-
-    localStorage.setItem('gac_current_affiliate', a.id);
-    localStorage.setItem('gac_affiliate_code', a.code);
-    sessionStorage.setItem('gac_aff_unlocked_' + a.code, '1');
-
-    const lienPartenaire = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html?ref=' + encodeURIComponent(a.code)].join('/');
-    const texteConfirmation =
-      "✅ CONFIRMATION D'INSCRIPTION — GAC\n" +
-      "Bienvenue " + a.name + " !\n" +
-      "• Votre Code Affilié : " + a.code + "\n" +
-      "• Votre Code Secret d'accès : " + pinBrut + "\n" +
-      "• Votre Lien Partenaire : " + lienPartenaire;
-
-    const btnConfirm = document.getElementById('btnConfirmChannel');
-    if (canal === 'email') {
-      const mailUrl = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('Confirmation inscription GAC — Code ' + a.code) + '&body=' + encodeURIComponent(texteConfirmation);
-      btnConfirm.href = mailUrl;
-      btnConfirm.textContent = '📧 Ouvrir ma confirmation E-mail';
-      window.location.href = mailUrl;
-    } else {
-      const waUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texteConfirmation)].join('/');
-      btnConfirm.href = waUrl;
-      btnConfirm.textContent = '📲 Recevoir sur WhatsApp';
-      window.open(waUrl, '_blank');
-    }
-
-    document.getElementById('msg').innerHTML =
-      'Bienvenue <strong>' + a.name + '</strong> ! Notez bien vos identifiants :<br>' +
-      '• Code Affilié : <strong style="color:#d97706;">' + a.code + '</strong><br>' +
-      '• Code Secret d’accès : <strong>' + pinBrut + '</strong>';
-
-    document.getElementById('msgBox').style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = '✨ Créer mon compte & recevoir ma confirmation';
-    e.target.reset();
   });
 </script>
 
