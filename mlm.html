@@ -1,24 +1,111 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAC — Parrainage MLM</title><link rel="stylesheet" href="styles.css"><style>
-  .mlm-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px;}
-  .tier-box{background:#0b1120;border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:16px;text-align:center;}
-  .tier-rate{font-size:1.6rem;font-weight:800;color:#fbbf24;display:block;margin:4px 0;}
-  code{background:#090d16;color:#fcd34d;padding:4px 8px;border-radius:6px;border:1px solid rgba(245,158,11,0.25);word-break:break-all;display:inline-block;margin-top:4px;}
+  .mlm-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 14px; }
+  .tier-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 16px; padding: 20px; text-align: center; }
+  .tier-rate { font-size: 1.75rem; font-weight: 800; color: #d97706; display: block; margin: 6px 0; }
+  .aff-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 </style></head>
-<body><header><div class="brand">GAC <span>Réseau MLM</span></div><nav><a href="index.html">Accueil</a><a href="products.html">Produits</a><a href="orders.html">Commander</a><a href="affiliate.html">Espace Affilié</a><a href="support.html">Support</a></nav></header><main class="container"><h1>🌐 Parrainage à plusieurs niveaux</h1><p>Les commissions sont calculées automatiquement lors d'un paiement confirmé.</p>
-<section class="card"><h2>🏆 Barème des commissions réseau</h2>
-<div class="mlm-tiers">
-  <div class="tier-box"><small>NIVEAU 1 (Direct)</small><span class="tier-rate">100 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
-  <div class="tier-box"><small>NIVEAU 2 (Filleuls)</small><span class="tier-rate">3 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
-  <div class="tier-box"><small>NIVEAU 3 (Sous-réseau)</small><span class="tier-rate">1 %</span><p style="margin:0;font-size:0.88rem;">de la commission directe</p></div>
-</div></section>
-<section class="card"><h2>👥 Réseau des affiliés</h2><div id="list"></div></section></main><script src="app.js"></script><script>
-const A=get(K.affiliates)||[];list.innerHTML=A.length?A.map(a=>`<div class="card" style="background:#0b1120;margin-bottom:12px;"><b>${esc(a.name)}</b><p>Code : <strong style="color:#fbbf24;">${esc(a.code)}</strong> · Niveau : ${a.level} · Parrain : ${esc(a.parentCode||'Aucun')} · Solde : <strong style="color:#10b981;">${money(a.balance)}</strong></p><p style="margin-bottom:0;">Lien : <code>${location.origin+location.pathname.replace(/[^/]*$/,'')}orders.html?ref=${encodeURIComponent(a.code)}</code></p></div>`).join(''):'<p>Aucun affilié enregistré dans le réseau pour le moment. <a href="register.html">Créer le premier compte affilié →</a></p>';
+<body>
+<header>
+  <div class="brand">GAC <span>Réseau MLM</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catalogue</a>
+    <a href="orders.html">Commander</a>
+    <a href="affiliate.html">Espace Affilié</a>
+    <a href="support.html">Centre d'aide</a>
+  </nav>
+</header>
+
+<main class="container">
+  <h1>🌐 Parrainage & Programme Réseau MLM</h1>
+  <p>Développez votre équipe de partenaires et augmentez vos pourcentages de commission automatiquement.</p>
+
+  <section class="card">
+    <h2>🏆 Paliers d'évolution du réseau</h2>
+    <div class="mlm-tiers">
+      <div class="tier-box">
+        <small style="font-weight:700;color:#64748b;">PALIER AMBASSADEUR</small>
+        <span class="tier-rate">500 Affiliés</span>
+        <p style="margin:0;font-weight:700;color:#111827;">➡️ 10 % de commission réseau</p>
+      </div>
+      <div class="tier-box" style="border-color:#111827;">
+        <small style="font-weight:700;color:#d97706;">PALIER DIRECTEUR VIP</small>
+        <span class="tier-rate">1 000 Affiliés</span>
+        <p style="margin:0;font-weight:700;color:#111827;">➡️ 20 % de commission réseau</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📊 Barème des commissions par niveau</h2>
+    <div class="mlm-tiers">
+      <div class="tier-box" style="background:#ffffff;border-color:#e2e8f0;">
+        <small style="font-weight:700;color:#64748b;">NIVEAU 1 (Direct)</small>
+        <span class="tier-rate">100 %</span>
+        <p style="margin:0;font-size:0.9rem;">de la commission directe sur vos ventes</p>
+      </div>
+      <div class="tier-box" style="background:#ffffff;border-color:#e2e8f0;">
+        <small style="font-weight:700;color:#64748b;">NIVEAU 2 (Filleuls)</small>
+        <span class="tier-rate">3 %</span>
+        <p style="margin:0;font-size:0.9rem;">sur les ventes de vos filleuls directs</p>
+      </div>
+      <div class="tier-box" style="background:#ffffff;border-color:#e2e8f0;">
+        <small style="font-weight:700;color:#64748b;">NIVEAU 3 (Sous-réseau)</small>
+        <span class="tier-rate">1 %</span>
+        <p style="margin:0;font-size:0.9rem;">sur les ventes du 3e niveau</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <h2 style="margin:0;">👥 Partenaires inscrits dans le réseau (<span id="netCount">0</span>)</h2>
+      <a href="register.html" class="btn">🚀 Rejoindre le réseau</a>
+    </div>
+    <div id="list">Chargement des partenaires en direct...</div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+<script type="module" src="supabase-db.js"></script>
+<script>
+async function chargerReseauSupabase() {
+  const listEl = document.getElementById('list');
+  if (typeof window.dbLoadDirectorData !== 'function') {
+    setTimeout(chargerReseauSupabase, 250);
+    return;
+  }
+  const { affiliates } = await window.dbLoadDirectorData();
+  const actifs = (affiliates || []).filter(a => a.status !== 'suspended');
+  document.getElementById('netCount').textContent = actifs.length;
+
+  listEl.innerHTML = actifs.length
+    ? actifs.map(a => {
+        const isVip = a.tier === 'vip';
+        const badge = isVip
+          ? '<span style="background:#fef3c7;color:#b45309;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">👑 VIP</span>'
+          : '<span style="background:#e2e8f0;color:#334155;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">Affilié</span>';
+        const av = a.avatar ? `<img src="${a.avatar}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #f59e0b;">` : '';
+        return `<div class="aff-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${av}
+            <div>
+              <b>${esc(a.name)}</b> · <span style="color:#d97706;font-weight:700;">${esc(a.code)}</span> ${badge}<br>
+              <small style="color:#64748b;">🌍 ${esc(a.country || 'Togo')}</small>
+            </div>
+          </div>
+          <a class="btn secondary" style="padding:8px 14px;font-size:0.85rem;" href="products.html?ref=${encodeURIComponent(a.code)}">Voir sa boutique →</a>
+        </div>`;
+      }).join('')
+    : '<p>Aucun partenaire inscrit pour le moment. <a href="register.html">Soyez parmi les 5 premiers inscrits gratuitement →</a></p>';
+}
+chargerReseauSupabase();
 </script>
+
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
