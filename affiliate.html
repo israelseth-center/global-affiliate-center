@@ -7,29 +7,20 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.json">
 <style>
-  .linkbox {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 12px;
+  .pin-box {
+    max-width: 420px; margin: 50px auto; background: #ffffff;
+    border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px 24px; text-align: center;
   }
-  .linkbox input {
-    flex: 1;
-    min-width: 220px;
-    margin: 0;
+  .aff-avatar {
+    width: 76px; height: 76px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid #f59e0b; background: #f1f5f9;
   }
-  .btn-wa-share {
-    background: linear-gradient(135deg, #25d366, #128c7e) !important;
-    color: #ffffff !important;
-  }
+  .linkbox { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .linkbox input { flex: 1; min-width: 220px; margin: 0; }
+  .btn-wa-share { background: #25d366 !important; color: #ffffff !important; }
   .tx-row {
-    border-bottom: 1px solid #1e293b;
-    padding: 10px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    border-bottom: 1px solid #f1f5f9; padding: 12px 0;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
 </style>
 </head>
@@ -39,24 +30,44 @@
   <div class="brand">GAC <span>Espace affilié</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="orders.html">Commander</a>
     <a href="mlm.html">Réseau MLM</a>
-    <a href="support.html">Support</a>
+    <a href="support.html">Centre d'aide</a>
   </nav>
 </header>
 
-<main class="container">
+<!-- Écran de connexion par Code Affilié + Code Secret -->
+<div id="affLoginGate" class="pin-box">
+  <div style="font-size:2.2rem;margin-bottom:8px;">🔐</div>
+  <h2>Connexion Espace Affilié</h2>
+  <p>Entrez votre code affilié et votre code secret pour accéder à vos gains.</p>
+  <form id="affLoginForm">
+    <input id="loginAffCode" placeholder="Votre code affilié (ex: GAC-1234)" required>
+    <input type="password" id="loginAffPin" placeholder="Votre code secret" required>
+    <button type="submit" id="btnAffLogin" class="btn" style="width:100%;">Ouvrir mon espace</button>
+  </form>
+  <p id="affLoginErr" style="color:#ef4444;font-weight:700;margin-top:10px;display:none;"></p>
+  <p style="margin-top:16px;font-size:0.9rem;">Pas encore inscrit ? <a href="register.html">Créer un compte affilié</a></p>
+</div>
+
+<!-- Tableau de bord affilié (affiché après vérification du code) -->
+<main id="affMainContent" class="container" style="display:none;">
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div>
-        <h1 id="hello" style="margin-bottom:4px;">Mon espace partenaire</h1>
-        <p style="margin:0;">Votre code affilié unique : <b id="code" style="color:#fbbf24;font-size:1.15rem;">—</b></p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="text-align:center;">
+          <img id="affAvatarImg" class="aff-avatar" src="logo-gac.png" alt="Profil">
+          <label style="display:block;font-size:0.78rem;color:#d97706;font-weight:700;cursor:pointer;margin-top:4px;">📷 Changer
+            <input type="file" id="changeAvatarInput" accept="image/*" style="display:none;">
+          </label>
+        </div>
+        <div>
+          <h1 id="hello" style="margin-bottom:4px;">Mon espace partenaire</h1>
+          <p style="margin:0;">Code affilié : <b id="code" style="color:#d97706;font-size:1.15rem;">—</b></p>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="switchCodeInput" placeholder="Entrer un code affilié..." style="width:185px;margin:0;padding:8px 12px;">
-        <button class="btn secondary" style="padding:8px 14px;" onclick="changerCodeAffilie()">Charger</button>
-      </div>
+      <button class="btn secondary" style="padding:8px 16px;" onclick="deconnecterAffilie()">🚪 Déconnexion</button>
     </div>
 
     <div class="linkbox">
@@ -69,18 +80,18 @@
   <div class="grid">
     <div class="card">
       <h2>💰 Portefeuille (En direct)</h2>
-      <p>Solde disponible : <b id="balance" style="color:#fbbf24;font-size:1.35rem;">0 FCFA</b></p>
-      <p>Commission totale cumulée : <b id="commission" style="color:#10b981;">0 FCFA</b></p>
+      <p>Solde disponible : <b id="balance" style="color:#d97706;font-size:1.35rem;">0 FCFA</b></p>
+      <p>Commission totale cumulée : <b id="commission" style="color:#059669;">0 FCFA</b></p>
 
-      <form id="wdForm" style="margin-top:14px;border-top:1px solid #1e293b;padding-top:14px;">
-        <label style="font-size:0.9rem;color:#cbd5e1;">Montant à retirer (FCFA) :</label>
+      <form id="wdForm" style="margin-top:14px;border-top:1px solid #f1f5f9;padding-top:14px;">
+        <label style="font-size:0.9rem;">Montant à retirer (FCFA) :</label>
         <input type="number" id="wdAmount" placeholder="Ex: 5000" min="500" required>
-        <label style="font-size:0.9rem;color:#cbd5e1;">Opérateur Mobile Money :</label>
+        <label style="font-size:0.9rem;">Opérateur Mobile Money :</label>
         <select id="wdMethod">
           <option value="Mixx by Yas">📱 Mixx by Yas</option>
           <option value="Flooz">📲 Flooz</option>
         </select>
-        <label style="font-size:0.9rem;color:#cbd5e1;">Numéro de réception :</label>
+        <label style="font-size:0.9rem;">Numéro de réception :</label>
         <input type="tel" id="wdPhone" placeholder="Ex: 90 00 00 00" required>
         <button class="btn" id="btnWdSubmit" type="submit" style="width:100%;">🏦 Demander le retrait</button>
       </form>
@@ -107,33 +118,77 @@
 <script src="app.js"></script>
 <script type="module" src="supabase-db.js"></script>
 <script>
-  if (typeof renderAffiliate === 'function') {
-    try { renderAffiliate(); } catch (e) {}
-  }
-
   let currentAffiliateObj = null;
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
 
-  function afficherLienPourCode(code) {
-    const codeEl = document.getElementById('code');
-    const linkEl = document.getElementById('link');
-    codeEl.textContent = code;
-    const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
-    linkEl.value = baseSite + '?ref=' + encodeURIComponent(code);
+  async function hashAffPin(pin) {
+    const data = new TextEncoder().encode('GAC_AFF_' + pin.trim());
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  async function chargerEspaceSupabase(codeRecherche) {
-    const code = codeRecherche || localStorage.getItem('gac_affiliate_code') || document.getElementById('code').textContent.trim();
-    if (!code || code === '—') {
-      document.getElementById('mytx').innerHTML = '<p>Aucun code affilié détecté. <a href="register.html">Créez votre compte affilié</a> ou saisissez votre code en haut à droite.</p>';
-      document.getElementById('mywd').innerHTML = '<p>Aucun retrait enregistré.</p>';
+  function afficherLienPourCode(code) {
+    document.getElementById('code').textContent = code;
+    const baseSite = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html'].join('/');
+    document.getElementById('link').value = baseSite + '?ref=' + encodeURIComponent(code);
+  }
+
+  document.getElementById('affLoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const code = document.getElementById('loginAffCode').value.trim();
+    const pin = document.getElementById('loginAffPin').value.trim();
+    const errEl = document.getElementById('affLoginErr');
+    const btn = document.getElementById('btnAffLogin');
+
+    if (typeof window.dbLoadAffiliateData !== 'function') {
+      errEl.textContent = 'Connexion au serveur en cours, réessayez dans 2 secondes...';
+      errEl.style.display = 'block';
       return;
     }
 
-    afficherLienPourCode(code);
+    btn.disabled = true;
+    btn.textContent = 'Vérification...';
+
+    const { affiliate } = await window.dbLoadAffiliateData(code);
+    if (!affiliate) {
+      errEl.textContent = '❌ Code affilié introuvable.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Ouvrir mon espace';
+      return;
+    }
+
+    if (affiliate.status === 'suspended') {
+      errEl.textContent = '⛔ Ce compte a été déconnecté par la direction.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Ouvrir mon espace';
+      return;
+    }
+
+    const enteredHash = await hashAffPin(pin);
+    if (affiliate.pin_hash && enteredHash !== affiliate.pin_hash) {
+      errEl.textContent = '❌ Code secret incorrect.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Ouvrir mon espace';
+      return;
+    }
+
+    localStorage.setItem('gac_affiliate_code', affiliate.code);
+    sessionStorage.setItem('gac_aff_unlocked_' + affiliate.code, '1');
+    chargerEspaceSupabase(affiliate.code);
+  });
+
+  async function chargerEspaceSupabase(codeRecherche) {
+    const code = codeRecherche || localStorage.getItem('gac_affiliate_code');
+    if (!code || sessionStorage.getItem('gac_aff_unlocked_' + code) !== '1') {
+      if (code) document.getElementById('loginAffCode').value = code;
+      return;
+    }
 
     if (typeof window.dbLoadAffiliateData !== 'function') {
-      setTimeout(() => chargerEspaceSupabase(code), 300);
+      setTimeout(() => chargerEspaceSupabase(code), 250);
       return;
     }
 
@@ -141,25 +196,34 @@
     currentAffiliateObj = affiliate;
 
     if (affiliate) {
+      if (affiliate.status === 'suspended') {
+        deconnecterAffilie();
+        return;
+      }
+
+      document.getElementById('affLoginGate').style.display = 'none';
+      document.getElementById('affMainContent').style.display = 'block';
+      afficherLienPourCode(affiliate.code);
+
       document.getElementById('hello').textContent = 'Bienvenue, ' + affiliate.name;
       document.getElementById('balance').textContent = fmt(affiliate.balance);
       document.getElementById('commission').textContent = fmt(affiliate.commission);
+      if (affiliate.avatar) document.getElementById('affAvatarImg').src = affiliate.avatar;
       if (affiliate.phone && !document.getElementById('wdPhone').value) {
         document.getElementById('wdPhone').value = affiliate.phone;
       }
-      localStorage.setItem('gac_affiliate_code', affiliate.code);
     }
 
     const validees = orders.filter(o => o.status === 'Validée').length;
-    document.getElementById('performance').innerHTML = `<strong>${orders.length}</strong> commande(s) générée(s) via votre lien, dont <strong style="color:#10b981;">${validees} validée(s)</strong> par la direction.`;
+    document.getElementById('performance').innerHTML = `<strong>${orders.length}</strong> commande(s) générée(s) via votre lien, dont <strong style="color:#059669;">${validees} validée(s)</strong> par la direction.`;
 
     document.getElementById('mytx').innerHTML = orders.length
       ? orders.map(o => {
           const badge = o.status === 'Validée'
-            ? '<span style="color:#10b981;font-weight:700;">✅ Validée</span>'
-            : '<span style="color:#fbbf24;font-weight:600;">⏳ En attente</span>';
+            ? '<span style="color:#059669;font-weight:700;">✅ Validée</span>'
+            : '<span style="color:#d97706;font-weight:600;">⏳ En attente</span>';
           return `<div class="tx-row">
-            <div><strong style="color:#ffffff;">${o.product_name}</strong> · <small style="color:#94a3b8;">Client : ${o.client_name}</small></div>
+            <div><strong>${o.product_name}</strong> · <small style="color:#64748b;">Client : ${o.client_name}</small></div>
             <div><b>${fmt(o.amount)}</b> — ${badge}</div>
           </div>`;
         }).join('')
@@ -168,82 +232,3 @@
     document.getElementById('mywd').innerHTML = withdrawals.length
       ? withdrawals.map(w => {
           const badge = w.status === 'Payé'
-            ? '<span style="color:#10b981;font-weight:700;">✅ Payé</span>'
-            : '<span style="color:#fbbf24;font-weight:600;">⏳ En attente</span>';
-          return `<div class="tx-row">
-            <div><strong style="color:#ffffff;">${fmt(w.amount)}</strong> · <small style="color:#94a3b8;">${w.payment_method} (${w.phone})</small></div>
-            <div>${badge}</div>
-          </div>`;
-        }).join('')
-      : '<p>Aucune demande de retrait enregistrée pour le moment.</p>';
-  }
-
-  document.getElementById('wdForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const code = document.getElementById('code').textContent.trim();
-    if (!code || code === '—') return alert('Veuillez d’abord charger votre code affilié.');
-
-    const montant = Number(document.getElementById('wdAmount').value);
-    const methode = document.getElementById('wdMethod').value;
-    const tel = document.getElementById('wdPhone').value.trim();
-    const soldeDispo = currentAffiliateObj ? Number(currentAffiliateObj.balance || 0) : 0;
-
-    if (currentAffiliateObj && montant > soldeDispo) {
-      return alert(`Solde insuffisant. Votre solde disponible est de ${fmt(soldeDispo)}.`);
-    }
-
-    const btn = document.getElementById('btnWdSubmit');
-    btn.disabled = true;
-    btn.textContent = 'Envoi de la demande...';
-
-    try {
-      const nomAffilie = currentAffiliateObj ? currentAffiliateObj.name : code;
-      if (typeof window.dbRequestWithdrawal === 'function') {
-        await window.dbRequestWithdrawal({
-          code: code,
-          name: nomAffilie,
-          phone: tel,
-          method: methode,
-          amount: montant
-        });
-      }
-
-      const msg = encodeURIComponent(
-        "🏦 *DEMANDE DE RETRAIT AFFILIÉ — GAC*\n" +
-        "👤 *Affilié :* " + nomAffilie + " (" + code + ")\n" +
-        "💰 *Montant :* " + fmt(montant) + "\n" +
-        "💳 *Opérateur :* " + methode + "\n" +
-        "📞 *Numéro :* " + tel
-      );
-      window.open(['https:', '', 'wa.me', '22890024514?text=' + msg].join('/'), '_blank');
-
-      document.getElementById('wdAmount').value = '';
-      await chargerEspaceSupabase(code);
-    } catch (err) {
-      alert('Erreur : ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '🏦 Demander le retrait';
-    }
-  });
-
-  function changerCodeAffilie() {
-    const val = document.getElementById('switchCodeInput').value.trim();
-    if (!val) return alert('Entrez votre code affilié.');
-    localStorage.setItem('gac_affiliate_code', val);
-    chargerEspaceSupabase(val);
-  }
-
-  function copierLienAffilie() {
-    const linkEl = document.getElementById('link');
-    if (!linkEl || !linkEl.value) return;
-    navigator.clipboard.writeText(linkEl.value).then(() => {
-      const btn = document.getElementById('btnCopyLink');
-      btn.textContent = '✅ Lien copié !';
-      setTimeout(() => { btn.textContent = '📋 Copier le lien'; }, 2500);
-    });
-  }
-
-  function partagerSurWhatsApp() {
-    const lien = document.getElementById('link').value;
-    const msg = encodeURIComponent("Découvrez les offres et formations de Global Affiliate Center ici : " + lien);
