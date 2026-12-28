@@ -196,3 +196,52 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (q.includes('fondateur') || q.includes('qui') || q.includes('contact') || q.includes('numero') || q.includes('directeur')) {
       return "<b>GAC — Global Affiliate Center</b> a été fondé par <b>HOUNKPATI ISRAËL SETH</b>. Vous pouvez joindre la direction directement sur WhatsApp au <b>+228 90 02 45 14</b>.";
+// =========================================================================
+// 4. APPLICATION MOBILE PWA : BOUTON TÉLÉCHARGER EN BAS DE PAGE
+// =========================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const footer = document.querySelector('.gac-footer');
+  if (!footer || document.getElementById('gacAppInstallBanner')) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'gacAppInstallBanner';
+  banner.style.cssText = 'max-width:680px;margin:0 auto 24px;padding:18px 20px;background:#111827;color:#ffffff;border-radius:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;text-align:left;';
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="logo-gac.png" alt="App GAC" style="width:46px;height:46px;border-radius:12px;border:1.5px solid #f59e0b;object-fit:cover;">
+      <div>
+        <strong style="display:block;font-size:1rem;color:#ffffff;">📱 Application Mobile GAC</strong>
+        <small style="color:#cbd5e1;">Installez l'application officielle sur votre téléphone (Android & iOS)</small>
+      </div>
+    </div>
+    <button id="btnInstallGacApp" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#111827;font-weight:800;padding:11px 20px;border-radius:999px;border:none;cursor:pointer;">⬇️ Télécharger l'App GAC</button>
+  `;
+
+  footer.prepend(banner);
+
+  document.getElementById('btnInstallGacApp').addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    } else {
+      alert(
+        "📲 Pour installer l'application GAC sur votre téléphone :\n\n" +
+        "• Sur Android (Chrome) : appuyez sur les 3 points (⋮) en haut à droite puis sur « Installer l'application » ou « Ajouter à l'écran d'accueil ».\n" +
+        "• Sur iPhone (Safari) : appuyez sur le bouton Partager (⬆️) puis sur « Sur l'écran d'accueil »."
+      );
+    }
+  });
+});
