@@ -4,17 +4,19 @@
   .search-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
   .search-bar input { flex: 2; min-width: 220px; margin: 0; }
   .search-bar select { flex: 1; min-width: 160px; margin: 0; }
-  .price-tag { font-size: 1.45rem; font-weight: 800; color: #fbbf24; margin: 8px 0; display: block; }
-  .prod-desc { color: #cbd5e1; font-size: 0.94rem; margin-bottom: 12px; }
+  .price-tag { font-size: 1.45rem; font-weight: 800; color: #111827; margin: 8px 0; display: block; }
+  .prod-desc { color: #475569; font-size: 0.94rem; margin-bottom: 12px; }
+  .prod-img { width: 100%; height: 185px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #f1f5f9; border: 1px solid #e2e8f0; }
 </style></head>
 <body>
 <header>
   <div class="brand">GAC <span>Catalogue Produits</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="orders.html">Commander</a>
     <a href="affiliate.html">Espace Affilié</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
     <a href="support.html">Support</a>
   </nav>
 </header>
@@ -32,16 +34,22 @@
     </select>
   </div>
 
-  <!-- Formulaire visible uniquement pour vous lorsque vous êtes connecté en Admin -->
-  <section class="card admin-only" style="border-color:#f59e0b;">
-    <h2>➕ Publier un nouveau produit en ligne (Mode Admin)</h2>
-    <input id="name" placeholder="Nom du produit (ex: Pack Formation Affiliation VIP)" required>
+  <!-- Formulaire Admin avec Photo produit -->
+  <section class="card admin-only" style="border:2px solid #f59e0b;background:#fffbeb;">
+    <h2>➕ Publier un nouveau produit avec photo (Mode Admin)</h2>
+    <input id="name" placeholder="Nom du produit (ex: Pack Formation Affiliation VIP) *" required>
     <input id="cat" placeholder="Catégorie (ex: Formation, Logiciel, Pack VIP)">
     <textarea id="desc" rows="2" placeholder="Courte description des avantages du produit..."></textarea>
-    <input id="price" type="number" placeholder="Prix en FCFA (ex: 5000)" required>
-    <input id="stock" type="number" placeholder="Stock disponible (ex: 100)" value="100">
-    <input id="rate" type="number" placeholder="Commission affilié en % (ex: 50)" value="50">
-    <button id="btnPublishProd" onclick="publierProduit()">🚀 Publier le produit sur le site</button>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+      <input id="price" type="number" placeholder="Prix en FCFA (ex: 5000) *" required>
+      <input id="stock" type="number" placeholder="Stock disponible (ex: 100)" value="100">
+      <input id="rate" type="number" placeholder="Commission affilié % (ex: 50)" value="50">
+    </div>
+    <label style="display:block;margin:8px 0;font-weight:700;color:#b45309;cursor:pointer;">📷 Choisir une photo pour ce produit :
+      <input type="file" id="prodImgFile" accept="image/*" style="margin-top:6px;">
+    </label>
+    <img id="prodImgPreview" style="display:none;width:150px;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:2px solid #f59e0b;">
+    <button id="btnPublishProd" class="btn" onclick="publierProduit()">🚀 Publier le produit sur le site</button>
   </section>
 
   <section id="list" class="grid">
@@ -59,10 +67,35 @@
 
   const urlP = new URLSearchParams(window.location.search);
   if (urlP.get('ref')) localStorage.setItem('gac_active_ref', urlP.get('ref'));
+  if (urlP.get('q')) document.getElementById('q').value = urlP.get('q');
 
   let produitsEnLigne = [];
+  let prodImgBase64 = '';
   const safe = (str) => (typeof esc === 'function') ? esc(str) : String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
+
+  document.getElementById('prodImgFile').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        prodImgBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        const prev = document.getElementById('prodImgPreview');
+        prev.src = prodImgBase64;
+        prev.style.display = 'block';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 
   async function chargerProduitsSupabase() {
     if (typeof window.dbLoadProducts !== 'function') {
@@ -89,14 +122,17 @@
         description: document.getElementById('desc').value.trim(),
         price: Number(prix),
         stock: Number(document.getElementById('stock').value || 50),
-        rate: Number(document.getElementById('rate').value || 50)
+        rate: Number(document.getElementById('rate').value || 50),
+        image: prodImgBase64
       });
 
       document.getElementById('name').value = '';
       document.getElementById('cat').value = '';
       document.getElementById('desc').value = '';
       document.getElementById('price').value = '';
-      alert('✅ Produit publié en ligne avec succès !');
+      prodImgBase64 = '';
+      document.getElementById('prodImgPreview').style.display = 'none';
+      alert('✅ Produit et photo publiés en ligne avec succès !');
       await chargerProduitsSupabase();
     } catch (err) {
       alert('Erreur lors de la publication : ' + err.message);
@@ -131,6 +167,7 @@
       const orderParams = new URLSearchParams({ product: p.name, price: p.price });
       if (refCode) orderParams.set('ref', refCode);
       const orderUrl = 'orders.html?' + orderParams.toString();
+      const imgHtml = p.image ? `<img src="${p.image}" class="prod-img" alt="${safe(p.name)}">` : '';
 
       const btnSuppr = estAdmin
         ? `<button style="background:#ef4444;color:#fff;padding:10px 14px;" onclick="supprimerProduit('${p.id}')">🗑️</button>`
@@ -138,11 +175,12 @@
 
       return `
         <article class="card">
-          <small style="color:#fbbf24;font-weight:700;text-transform:uppercase;">${safe(p.category || 'Offre GAC')}</small>
+          ${imgHtml}
+          <small style="color:#d97706;font-weight:700;text-transform:uppercase;">${safe(p.category || 'Offre GAC')}</small>
           <h3 style="margin-top:6px;">${safe(p.name)}</h3>
           ${p.description ? `<p class="prod-desc">${safe(p.description)}</p>` : ''}
           <span class="price-tag">${fmt(p.price)}</span>
-          <p>Commission affilié : <strong style="color:#10b981;">${p.rate}%</strong> · Stock : <b>${p.stock}</b></p>
+          <p>Commission affilié : <strong style="color:#059669;">${p.rate}%</strong> · Stock : <b>${p.stock}</b></p>
           <div class="actions">
             <a class="btn" href="${orderUrl}">🛒 Commander</a>
             ${btnSuppr}
