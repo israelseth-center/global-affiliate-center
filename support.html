@@ -1,20 +1,20 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support — GAC</title><link rel="stylesheet" href="styles.css"><style>
   .chatbox {
-    background: #0b1120;
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    border-radius: 12px;
-    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
     min-height: 160px;
     max-height: 260px;
     overflow-y: auto;
     margin-bottom: 14px;
   }
-  .chatbox p { margin-bottom: 8px; color: #e2e8f0; }
+  .chatbox p { margin-bottom: 8px; color: #334155; }
   .ticket-item {
-    background: #0b1120;
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    border-radius: 10px;
-    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
     margin-bottom: 10px;
   }
 </style></head>
@@ -23,9 +23,9 @@
   <div class="brand">GAC <span>Support & Chat</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="orders.html">Commander</a>
-    <a href="affiliate.html">Affilié</a>
+    <a href="affiliate.html">Espace Affilié</a>
     <a href="help_legal.html">Aide</a>
   </nav>
 </header>
@@ -36,8 +36,8 @@
       <h1>🎫 Ouvrir un ticket</h1>
       <p>Expliquez votre besoin et recevez une assistance rapide de notre équipe.</p>
       <form id="ticket">
-        <input name="name" placeholder="Votre nom complet" required>
-        <input name="subject" placeholder="Sujet (ex: Validation paiement, Retrait...)" required>
+        <input name="name" placeholder="Votre nom complet *" required>
+        <input name="subject" placeholder="Sujet (ex: Validation paiement, Retrait...) *" required>
         <textarea name="message" rows="3" placeholder="Décrivez votre demande en détail..." required></textarea>
         <button class="btn" type="submit" style="width:100%;">📩 Envoyer le ticket & notifier WhatsApp</button>
       </form>
@@ -48,7 +48,7 @@
       <p>Espace d'échange instantané entre clients, affiliés et support GAC.</p>
       <div id="chatbox" class="chatbox"></div>
       <form id="chat">
-        <input name="from" placeholder="Votre nom" required>
+        <input name="from" placeholder="Votre nom *" required>
         <input name="message" placeholder="Écrivez votre message..." required>
         <button class="btn secondary" type="submit" style="width:100%;">Envoyer le message</button>
       </form>
@@ -70,15 +70,15 @@
     document.getElementById('tickets').innerHTML = t.length
       ? t.slice().reverse().map(x => `
           <div class="ticket-item">
-            <strong style="color:#fbbf24;">${safe(x.subject)}</strong> · <span style="color:#10b981;font-size:0.85rem;">${safe(x.status)}</span>
-            <p style="margin:6px 0 0;color:#cbd5e1;">${safe(x.message)}</p>
+            <strong style="color:#d97706;">${safe(x.subject)}</strong> · <span style="color:#059669;font-size:0.85rem;font-weight:700;">${safe(x.status)}</span>
+            <p style="margin:6px 0 0;color:#334155;">${safe(x.message)}</p>
           </div>
         `).join('')
       : '<p>Aucun ticket enregistré pour le moment.</p>';
 
     const c = (typeof getChats === 'function') ? (getChats() || []) : [];
     document.getElementById('chatbox').innerHTML = c.length
-      ? c.map(x => `<p><strong style="color:#fcd34d;">${safe(x.from)} :</strong> ${safe(x.message)}</p>`).join('')
+      ? c.map(x => `<p><strong style="color:#111827;">${safe(x.from)} :</strong> ${safe(x.message)}</p>`).join('')
       : '<p style="color:#64748b;">Aucun message dans le chat. Démarrez la discussion !</p>';
   }
 
