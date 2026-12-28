@@ -1,133 +1,143 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directeur — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script></head>
-<body><header><div class="brand">GAC <span>Espace Directeur</span></div><nav><a href="index.html">Accueil</a><a href="admin.html">Admin</a><a href="dashboard_v7.html">Dashboard V7</a><a href="maintenance.html">🛠️ Maintenance</a><button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button></nav></header>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Directeur — GAC</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="robots" content="noindex, nofollow"><script type="module" src="github-guard.js"></script><script type="module" src="supabase-db.js"></script><style>
+  .sb-col { background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  .sb-row { border-bottom: 1px solid #e2e8f0; padding: 10px 0; }
+  .btn-sm { padding: 6px 12px !important; font-size: 0.82rem !important; }
+</style></head>
+<body>
+<header>
+  <div class="brand">GAC <span>Espace Directeur</span></div>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="admin.html">Admin</a>
+    <a href="products.html?admin=1">Produits</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
+    <a href="dashboard_v7.html">Dashboard V7</a>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="background:#ef4444;color:#fff;" class="btn-sm">Déconnexion</button>
+  </nav>
+</header>
+
 <main class="container">
-<div class="card" style="border-color:#f59e0b;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-    <h1 style="margin:0;">🌐 Gestion en direct (Supabase)</h1>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <label style="font-size:0.9rem;color:#fcd34d;">Commission % : <input id="sbCommRate" type="number" value="50" min="1" max="100" style="width:70px;margin:0;padding:6px 10px;"></label>
-      <button class="btn secondary" onclick="chargerSupabase()">🔄 Actualiser</button>
+  <div class="card" style="border:2px solid #fde68a;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="margin:0;">🌐 Gestion en direct (Supabase)</h1>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="font-size:0.9rem;font-weight:700;">Commission % : <input id="sbCommRate" type="number" value="50" min="1" max="100" style="width:70px;margin:0;padding:6px 10px;"></label>
+        <button class="btn secondary btn-sm" onclick="chargerSupabase()">🔄 Actualiser</button>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px;">
+      <div class="sb-col"><h3>🛒 Commandes clients</h3><div id="sbOrders">Chargement...</div></div>
+      <div class="sb-col"><h3>💸 Demandes de retrait</h3><div id="sbWithdrawals">Chargement...</div></div>
+      <div class="sb-col"><h3>👥 Affiliés inscrits</h3><div id="sbAffiliates">Chargement...</div></div>
     </div>
   </div>
 
-  <div class="grid" style="margin-top:16px;">
-    <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
-      <h3>🛒 Commandes clients</h3>
-      <div id="sbOrders">Chargement...</div>
-    </div>
-    <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
-      <h3>💸 Demandes de retrait</h3>
-      <div id="sbWithdrawals">Chargement...</div>
-    </div>
-    <div style="background:#0b1120;padding:14px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">
-      <h3>👥 Affiliés inscrits</h3>
-      <div id="sbAffiliates">Chargement...</div>
-    </div>
+  <div class="card"><h2>➕ Ajouter une vente manuelle (Local)</h2>
+    <form id="txform" class="formgrid">
+      <input name="affiliate" placeholder="Code affilié" required>
+      <input name="product" placeholder="Nom du produit" required>
+      <input name="amount" type="number" placeholder="Montant FCFA" required>
+      <input name="rate" type="number" placeholder="Commission %" value="50" required>
+      <button class="btn" type="submit">Enregistrer la vente</button>
+    </form>
   </div>
+</main>
+
+<div style="max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+  <a href="dashboard_v7.html">📈 Dashboard V7</a> ·
+  <a href="settings_v7.html">⚙️ Paramètres (Code PIN)</a> ·
+  <a href="maintenance.html">🛠️ Maintenance</a> ·
+  <a href="exports.html">📊 Exports CSV</a>
 </div>
 
-<div class="card"><h2>Tableau de bord local</h2><div id="overview" class="stats"></div></div>
-<div class="grid"><div class="card"><h2>👥 Affiliés locaux</h2><div id="affiliates"></div></div><div class="card"><h2>🏦 Retraits locaux</h2><div id="withdrawals"></div></div></div>
-<div class="card"><h2>💳 Transactions</h2><div id="transactions"></div></div>
-<div class="card"><h2>➕ Ajouter une transaction</h2><form id="txform" class="formgrid"><input name="affiliate" placeholder="Code affilié" required><input name="product" placeholder="Nom du produit" required><input name="amount" type="number" placeholder="Montant FCFA" required><input name="rate" type="number" placeholder="Commission %" value="10" required><button class="btn" type="submit">Enregistrer la vente</button></form></div>
-</main><script src="app.js"></script><script>
-if (typeof renderDirector === 'function') renderDirector();
+<footer class="gac-footer">
+  <div><strong>GAC — Global Affiliate Center</strong></div>
+  <div>L’avenir de l’affiliation commence ici.</div>
+  <div>Fondateur : HOUNKPATI ISRAËL SETH · © 2026 GAC</div>
+</footer>
 
+<script src="app.js"></script>
+<script>
 async function validerCommandeSupabase(id, codeAffilie, montant, btn) {
   const taux = Number(document.getElementById('sbCommRate').value || 50);
   if (!confirm(`Valider cette commande de ${montant} FCFA (commission ${taux}% pour ${codeAffilie}) ?`)) return;
-
-  btn.disabled = true;
-  btn.textContent = 'Validation...';
+  btn.disabled = true; btn.textContent = 'Validation...';
   try {
     const resultat = await window.dbApproveOrder(id, codeAffilie, montant, taux);
     alert(resultat);
     await chargerSupabase();
   } catch (err) {
     alert('Erreur : ' + err.message);
-    btn.disabled = false;
-    btn.textContent = '✅ Valider & Créditer';
+    btn.disabled = false; btn.textContent = '✅ Valider & Créditer';
   }
 }
 
 async function validerRetraitSupabase(id, codeAffilie, montant, btn) {
-  if (!confirm(`Confirmez-vous avoir payé ${montant} FCFA à l'affilié ${codeAffilie} ? Cela déduira ce montant de son solde.`)) return;
-
-  btn.disabled = true;
-  btn.textContent = 'Traitement...';
+  if (!confirm(`Confirmez-vous avoir payé ${montant} FCFA à l'affilié ${codeAffilie} ?`)) return;
+  btn.disabled = true; btn.textContent = 'Traitement...';
   try {
     const resultat = await window.dbApproveWithdrawal(id, codeAffilie, montant);
     alert(resultat);
     await chargerSupabase();
   } catch (err) {
     alert('Erreur : ' + err.message);
-    btn.disabled = false;
-    btn.textContent = '✅ Payer & Déduire';
+    btn.disabled = false; btn.textContent = '✅ Payer & Déduire';
   }
 }
 
 async function chargerSupabase() {
-  if (typeof window.dbLoadDirectorData !== 'function') {
-    setTimeout(chargerSupabase, 300);
-    return;
-  }
+  if (typeof window.dbLoadDirectorData !== 'function') { setTimeout(chargerSupabase, 250); return; }
   const { orders, affiliates, withdrawals } = await window.dbLoadDirectorData();
   const fmt = n => new Intl.NumberFormat('fr-FR').format(n || 0) + ' FCFA';
 
   document.getElementById('sbOrders').innerHTML = orders.length
     ? orders.map(o => {
-        const estValidee = o.status === 'Validée';
-        const badge = estValidee
-          ? '<span style="background:rgba(16,185,129,0.2);color:#34d399;padding:3px 9px;border-radius:999px;font-size:0.8rem;font-weight:700;">✅ Validée</span>'
-          : `<button style="padding:6px 12px;font-size:0.82rem;background:#10b981;color:#090d16;" onclick="validerCommandeSupabase('${o.id}', '${String(o.affiliate_code || 'Direct').replace(/'/g, "\\'")}', ${Number(o.amount) || 0}, this)">✅ Valider & Créditer</button>`;
-
-        return `<div style="border-bottom:1px solid #1e293b;padding:10px 0;">
+        const ok = o.status === 'Validée';
+        const badge = ok
+          ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:999px;font-size:0.78rem;font-weight:700;">✅ Validée</span>'
+          : `<button class="btn-sm" style="background:#10b981;color:#fff;" onclick="validerCommandeSupabase('${o.id}','${String(o.affiliate_code||'Direct').replace(/'/g,"\\'")}',${Number(o.amount)||0},this)">✅ Valider & Créditer</button>`;
+        return `<div class="sb-row">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span><strong style="color:#fbbf24;">${o.product_name}</strong> — <b>${fmt(o.amount)}</b></span>
-            ${badge}
+            <span><strong style="color:#d97706;">${o.product_name}</strong> — <b>${fmt(o.amount)}</b></span>${badge}
           </div>
-          <small style="display:block;margin-top:4px;color:#94a3b8;">👤 ${o.client_name} (${o.client_phone}) · 💳 ${o.payment_method} (Réf: ${o.tx_ref}) · 🔗 Parrain: <b style="color:#fcd34d;">${o.affiliate_code}</b></small>
+          <small style="display:block;margin-top:4px;color:#64748b;">👤 ${o.client_name} (${o.client_phone}) · 💳 ${o.payment_method} (Réf: ${o.tx_ref}) · 🔗 Parrain: <b>${o.affiliate_code}</b></small>
         </div>`;
       }).join('')
-    : '<p>Aucune commande reçue en ligne.</p>';
+    : '<p>Aucune commande reçue.</p>';
 
   document.getElementById('sbWithdrawals').innerHTML = withdrawals.length
     ? withdrawals.map(w => {
-        const estPaye = w.status === 'Payé';
-        const badge = estPaye
-          ? '<span style="background:rgba(16,185,129,0.2);color:#34d399;padding:3px 9px;border-radius:999px;font-size:0.8rem;font-weight:700;">✅ Payé</span>'
-          : `<button style="padding:6px 12px;font-size:0.82rem;background:#f59e0b;color:#090d16;" onclick="validerRetraitSupabase('${w.id}', '${String(w.affiliate_code).replace(/'/g, "\\'")}', ${Number(w.amount) || 0}, this)">✅ Payer & Déduire</button>`;
-
-        return `<div style="border-bottom:1px solid #1e293b;padding:10px 0;">
+        const paye = w.status === 'Payé';
+        const badge = paye
+          ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:999px;font-size:0.78rem;font-weight:700;">✅ Payé</span>'
+          : `<button class="btn-sm" style="background:#f59e0b;color:#111827;" onclick="validerRetraitSupabase('${w.id}','${String(w.affiliate_code).replace(/'/g,"\\'")}',${Number(w.amount)||0},this)">✅ Payer & Déduire</button>`;
+        return `<div class="sb-row">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span><strong style="color:#ffffff;">${w.affiliate_name}</strong> (${w.affiliate_code}) — <b style="color:#fbbf24;">${fmt(w.amount)}</b></span>
-            ${badge}
+            <span><strong>${w.affiliate_name}</strong> (${w.affiliate_code}) — <b style="color:#d97706;">${fmt(w.amount)}</b></span>${badge}
           </div>
-          <small style="display:block;margin-top:4px;color:#94a3b8;">💳 ${w.payment_method} · 📞 ${w.phone}</small>
+          <small style="display:block;margin-top:4px;color:#64748b;">💳 ${w.payment_method} · 📞 ${w.phone}</small>
         </div>`;
       }).join('')
-    : '<p>Aucune demande de retrait en ligne.</p>';
+    : '<p>Aucune demande de retrait.</p>';
 
   document.getElementById('sbAffiliates').innerHTML = affiliates.length
-    ? affiliates.map(a => `<div style="border-bottom:1px solid #1e293b;padding:10px 0;">
+    ? affiliates.map(a => `<div class="sb-row">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span><strong style="color:#34d399;">${a.name}</strong> — Code : <b style="color:#fbbf24;">${a.code}</b></span>
-          <span style="color:#fbbf24;font-weight:700;">Solde : ${fmt(a.balance)}</span>
+          <span><strong style="color:#059669;">${a.name}</strong> — Code : <b style="color:#d97706;">${a.code}</b></span>
+          <span style="font-weight:700;">Solde : ${fmt(a.balance)}</span>
         </div>
-        <small style="display:block;margin-top:4px;color:#94a3b8;">📞 ${a.phone} · 🌍 ${a.country} · 📧 ${a.email}</small>
+        <small style="display:block;margin-top:4px;color:#64748b;">📞 ${a.phone} · 🌍 ${a.country || 'Togo'}</small>
       </div>`).join('')
-    : '<p>Aucun affilié inscrit en ligne.</p>';
+    : '<p>Aucun affilié inscrit.</p>';
 }
 
 chargerSupabase();
 
-document.getElementById('txform').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const a=getAffiliates().find(x=>x.code===f.get('affiliate'));if(!a)return alert('Affilié introuvable');addTransaction(a.id,f.get('product'),Number(f.get('amount')),Number(f.get('rate')));e.target.reset();renderDirector();});
-</script><div style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><a href="dashboard_v7.html">📈 Dashboard V7</a><a href="settings_v7.html">⚙️ Paramètres</a><a href="mlm.html">🌐 MLM</a><a href="exports.html">📊 Exports</a><a href="help_legal.html">🆘 Aide & règles</a></div>
-<footer class="gac-footer">
-  <div><strong>GAC — Global Affiliate Center</strong></div>
-  <div>L’avenir de l’affiliation commence ici.</div>
-  <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
-  <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
-</footer>
-
+document.getElementById('txform').addEventListener('submit', e => {
+  e.preventDefault();
+  alert('Utilisez le bouton Valider & Créditer ci-dessus pour créditer directement dans Supabase.');
+  e.target.reset();
+});
+</script>
 </body></html>
