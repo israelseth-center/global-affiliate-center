@@ -8,15 +8,15 @@
 <meta name="robots" content="noindex, nofollow">
 <script type="module" src="github-guard.js"></script>
 <style>
-  ul { margin: 10px 0 18px 20px; color: #cbd5e1; }
+  ul { margin: 10px 0 18px 20px; color: #334155; }
   li { margin-bottom: 6px; }
-  h2 { margin-top: 22px; color: #fcd34d; }
+  h2 { margin-top: 22px; color: #111827; font-size: 1.25rem; }
   .notice {
-    background: rgba(245, 158, 11, 0.12);
+    background: #fffbeb;
     border-left: 4px solid #f59e0b;
     padding: 14px 16px;
     border-radius: 10px;
-    color: #fde68a;
+    color: #334155;
     margin-top: 20px;
   }
 </style>
@@ -28,65 +28,50 @@
     <a href="index.html">Accueil</a>
     <a href="admin.html">Admin</a>
     <a href="director.html">Directeur</a>
+    <a href="settings_v7.html">⚙️ Paramètres</a>
     <a href="production-v12.html">Production V12</a>
-    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Déconnexion</button>
+    <button onclick="if(window.deconnexionAdmin){deconnexionAdmin();}else{localStorage.clear();sessionStorage.clear();window.location.href='index.html';}" style="padding:8px 16px;background:#ef4444;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;">Déconnexion</button>
   </nav>
 </header>
 
 <main class="container">
-<section class="card">
-<h1>GAC — Mise en production</h1>
-<p><strong style="color:#fcd34d;">Fondateur :</strong> HOUNKPATI ISRAËL SETH</p>
-<p><strong style="color:#fcd34d;">Slogan :</strong> L’avenir de l’affiliation commence ici.</p>
-<h2>Architecture de sécurité</h2>
-<ul>
-<li>Authentification côté serveur et mots de passe hachés.</li>
-<li>Sessions sécurisées, contrôle des rôles et accès Directeur protégé.</li>
-<li>Validation serveur de toutes les commandes, commissions et retraits.</li>
-</ul>
-<h2>Paiements</h2>
-<ul>
-<li>Connecteur Mixx by Yas / Flooz prévu côté serveur.</li>
-<li>Vérification serveur du statut de paiement avant validation d'une commande.</li>
-<li>Les clés secrètes ne doivent jamais être placées dans le navigateur.</li>
-</ul>
-<h2>Email et SMS OTP</h2>
-<ul>
-<li>Création et vérification d'un code OTP avec expiration.</li>
-<li>Confirmation email et téléphone après inscription.</li>
-<li>Réinitialisation sécurisée du mot de passe.</li>
-</ul>
-<h2>Base de données</h2>
-<ul>
-<li>Utilisateurs, produits, commandes, transactions, commissions, retraits, tickets et journaux.</li>
-<li>Contraintes et contrôles serveur pour éviter les doublons et manipulations.</li>
-</ul>
-<h2>Sauvegardes</h2>
-<ul>
-<li>Sauvegardes planifiées de la base de données.</li>
-<li>Rétention et restauration à tester régulièrement.</li>
-</ul>
-<h2>Conformité</h2>
-<ul>
-<li>Conditions d'utilisation.</li>
-<li>Politique de confidentialité.</li>
-<li>Mentions légales et règles de traitement des données.</li>
-</ul>
-<h2>Tests avant lancement</h2>
-<ul>
-<li>Inscription et OTP.</li>
-<li>Connexion et récupération du mot de passe.</li>
-<li>Commande et paiement.</li>
-<li>Attribution affilié et calcul des commissions.</li>
-<li>Retrait et validation Directeur.</li>
-<li>Parrainage MLM et calcul des niveaux.</li>
-<li>Permissions et sécurité.</li>
-<li>Factures, notifications et sauvegardes.</li>
-</ul>
-<div class="notice"><strong>Important :</strong> cette version contient la structure et les écrans nécessaires, mais un vrai paiement automatique Mixx by Yas / Flooz, l'envoi réel de SMS/email et une base de données distante nécessitent les comptes/API et identifiants du fournisseur. Ils ne sont pas inventés ni intégrés comme de fausses connexions.</div>
-</section>
+  <section class="card">
+    <h1>🔐 GAC — Architecture & Mise en Production</h1>
+    <p><strong style="color:#d97706;">Fondateur :</strong> HOUNKPATI ISRAËL SETH · <em>« L’avenir de l’affiliation commence ici. »</em></p>
+
+    <h2>1. Architecture de sécurité (Active)</h2>
+    <ul>
+      <li>Authentification GitHub OAuth restreinte au compte Directeur autorisé (<code>github-guard.js</code>).</li>
+      <li>Double verrouillage par Code PIN personnel chiffré en SHA-256 pour l'accès aux paramètres et à la trésorerie.</li>
+      <li>Protection des espaces affiliés par Code Partenaire + Code Secret individuel.</li>
+    </ul>
+
+    <h2>2. Paiements & Retraits Mobile Money (Togo)</h2>
+    <ul>
+      <li>Encaissement via <strong>Mixx by Yas</strong> et <strong>Flooz</strong> au numéro marchand officiel <strong>+228 90 02 45 14</strong>.</li>
+      <li>Enregistrement de la référence SMS dans Supabase et preuve instantanée sur WhatsApp.</li>
+      <li>Validation manuelle par la direction avant crédit automatique des commissions et paiement des retraits.</li>
+    </ul>
+
+    <h2>3. Base de données & Sauvegardes</h2>
+    <ul>
+      <li>Base de données cloud <strong>Supabase</strong> connectée en direct (produits avec images, affiliés, commandes, retraits).</li>
+      <li>Exports Excel (CSV) et sauvegardes complètes au format JSON disponibles à tout moment.</li>
+    </ul>
+
+    <h2>4. Conformité & Conditions</h2>
+    <ul>
+      <li>Conditions d'utilisation, politique de confidentialité et règlement anti-fraude accessibles sur <code>help_legal.html</code>.</li>
+      <li>Suspension et déconnexion instantanée de tout compte affilié en cas d'abus depuis les paramètres Directeur.</li>
+    </ul>
+
+    <div class="notice">
+      <strong>Note d'évolution :</strong> Votre plateforme est 100 % opérationnelle sur GitHub Pages + Supabase. Si vous souhaitez un jour automatiser l'encaissement bancaire sans vérification manuelle de SMS, il vous suffira de brancher une API d'agrégateur local (comme CinetPay ou FedaPay) via une Edge Function Supabase.
+    </div>
+  </section>
 </main>
 
+<script src="app.js"></script>
 <footer class="gac-footer">
   <div><strong>GAC — Global Affiliate Center</strong></div>
   <div>L’avenir de l’affiliation commence ici.</div>
