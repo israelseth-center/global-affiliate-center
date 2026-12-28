@@ -7,24 +7,34 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.json">
 <style>
+  .narrow { max-width: 640px; }
   .pay-box {
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    border-radius: 12px;
-    padding: 16px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 18px;
     margin: 16px 0;
   }
-  .pay-box strong { color: #fcd34d; }
+  .pay-box strong { color: #b45309; }
   .pay-number {
     font-size: 1.25rem;
     font-weight: 800;
-    color: #ffffff;
-    background: #090d16;
-    padding: 8px 14px;
-    border-radius: 8px;
+    color: #111827;
+    background: #ffffff;
+    padding: 8px 16px;
+    border-radius: 10px;
     display: inline-block;
     margin-top: 8px;
-    border: 1px dashed #f59e0b;
+    border: 2px dashed #f59e0b;
+  }
+  .confirm-box {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: #ecfdf5;
+    border: 1px solid #10b981;
+    border-radius: 14px;
+    color: #065f46;
   }
 </style>
 </head>
@@ -34,53 +44,66 @@
   <div class="brand">GAC <span>Global Affiliate Center</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="orders.html">Commander</a>
-    <a href="affiliate.html">Affilié</a>
-    <a href="mlm.html">MLM</a>
-    <a href="support.html">Support</a>
+    <a href="affiliate.html">Espace Affilié</a>
+    <a href="mlm.html">Réseau MLM</a>
+    <a href="support.html">Aide</a>
   </nav>
 </header>
 
-<main class="container">
+<main class="container narrow">
   <div class="card">
     <h1>🛍️ Finaliser votre commande</h1>
-    <p>Effectuez votre dépôt Mobile Money puis validez le formulaire pour enregistrer votre commande et envoyer la preuve sur WhatsApp.</p>
+    <p>Effectuez votre dépôt Mobile Money puis validez le formulaire pour enregistrer votre commande et envoyer la preuve.</p>
 
     <div class="pay-box">
       <div><strong>Instructions de paiement (Togo) :</strong></div>
-      <p style="margin:6px 0;color:#e2e8f0;">Envoyez le montant de votre article par <strong>Mixx by Yas</strong> ou <strong>Flooz</strong> au numéro marchand officiel :</p>
+      <p style="margin:6px 0;color:#334155;">Envoyez le montant de votre article par <strong>Mixx by Yas</strong> ou <strong>Flooz</strong> au numéro marchand officiel :</p>
       <div class="pay-number">📞 +228 90 02 45 14</div>
-      <p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;">Conservez l'ID / Référence de transaction reçu par SMS pour le renseigner ci-dessous.</p>
+      <p style="margin:8px 0 0;font-size:0.88rem;color:#64748b;">Conservez l'ID / Référence de transaction reçu par SMS pour le renseigner ci-dessous.</p>
     </div>
 
     <form id="gacOrderForm">
-      <label for="clientName"><strong>Votre nom complet</strong></label>
+      <label for="clientName"><strong>Votre nom complet *</strong></label>
       <input type="text" id="clientName" placeholder="Ex: Koffi Mensah" required>
 
-      <label for="clientPhone"><strong>Votre numéro WhatsApp (pour la livraison)</strong></label>
-      <input type="tel" id="clientPhone" placeholder="Ex: 90 00 00 00" required>
+      <label for="clientPhone"><strong>Votre numéro de téléphone (WhatsApp / SMS) *</strong></label>
+      <input type="tel" id="clientPhone" placeholder="Ex: +228 90 00 00 00" required>
 
-      <label for="productSelect"><strong>Produit ou Pack choisi</strong></label>
+      <label for="clientEmail"><strong>Votre adresse e-mail (facultatif)</strong></label>
+      <input type="email" id="clientEmail" placeholder="Ex: client@gmail.com">
+
+      <label for="productSelect"><strong>Produit ou Pack choisi *</strong></label>
       <input type="text" id="productSelect" placeholder="Nom du produit ou code article" required>
 
-      <label for="amountPaid"><strong>Montant payé (FCFA)</strong></label>
+      <label for="amountPaid"><strong>Montant payé (FCFA) *</strong></label>
       <input type="number" id="amountPaid" placeholder="Ex: 5000" required>
 
-      <label for="payMethod"><strong>Moyen de paiement utilisé</strong></label>
+      <label for="payMethod"><strong>Moyen de paiement utilisé *</strong></label>
       <select id="payMethod" required>
         <option value="Mixx by Yas">📱 Mixx by Yas</option>
         <option value="Flooz">📲 Flooz</option>
       </select>
 
-      <label for="txRef"><strong>ID / Référence de la transaction SMS</strong></label>
+      <label for="txRef"><strong>ID / Référence de la transaction SMS *</strong></label>
       <input type="text" id="txRef" placeholder="Ex: PP261225.1234.A56789" required>
 
-      <label for="refAffiliate"><strong>Code ou lien de l'affilié (facultatif)</strong></label>
+      <label for="refAffiliate"><strong>Code de l'affilié parrain (facultatif)</strong></label>
       <input type="text" id="refAffiliate" placeholder="Laissez vide si aucun parrain">
 
-      <button type="submit" id="btnSubmitOrder" style="width:100%;font-size:1.05rem;">📲 Enregistrer & envoyer la preuve sur WhatsApp</button>
+      <button type="submit" id="btnSubmitOrder" class="btn" style="width:100%;font-size:1.05rem;">📲 Enregistrer & envoyer la preuve sur WhatsApp</button>
     </form>
+
+    <div id="orderDoneBox" class="confirm-box">
+      <h3 style="color:#059669;margin-bottom:8px;">✅ Commande enregistrée avec succès !</h3>
+      <p style="color:#064e3b;margin-bottom:14px;">Votre commande est transmise à la direction. Vous pouvez télécharger votre reçu ou recevoir une copie par SMS / E-mail :</p>
+      <div class="actions">
+        <a id="btnInvoiceLink" class="btn" href="invoice.html">🧾 Voir ma facture PDF</a>
+        <a id="btnSmsCopy" class="btn secondary" href="#">📱 Confirmation SMS</a>
+        <a id="btnMailCopy" class="btn secondary" href="#">📧 Confirmation E-mail</a>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -103,19 +126,20 @@
 
     const nom = document.getElementById('clientName').value.trim();
     const tel = document.getElementById('clientPhone').value.trim();
+    const email = document.getElementById('clientEmail').value.trim();
     const produit = document.getElementById('productSelect').value.trim();
     const montant = document.getElementById('amountPaid').value.trim();
     const methode = document.getElementById('payMethod').value;
     const refTx = document.getElementById('txRef').value.trim();
     const affilie = document.getElementById('refAffiliate').value.trim() || 'Direct';
+    const orderId = 'CMD-' + Math.floor(100000 + Math.random() * 900000);
 
     if (typeof saveOrder === 'function') {
       try {
-        saveOrder({ nom, tel, produit, montant, methode, refTx, affilie, date: new Date().toISOString() });
+        saveOrder({ id: orderId, nom, tel, produit, montant, methode, refTx, affilie, date: new Date().toISOString() });
       } catch (err) {}
     }
 
-    // Enregistrement distant dans Supabase
     if (typeof window.dbSaveOrder === 'function') {
       await window.dbSaveOrder({ nom, tel, produit, montant, methode, refTx, affilie });
     }
@@ -123,16 +147,22 @@
     const texte = [
       "🛒 *NOUVELLE COMMANDE — GAC*",
       "----------------------------",
+      "🧾 *N° Commande :* " + orderId,
       "👤 *Client :* " + nom,
-      "📞 *WhatsApp :* " + tel,
+      "📞 *Téléphone :* " + tel,
       "📦 *Produit :* " + produit,
       "💰 *Montant :* " + montant + " FCFA",
       "💳 *Paiement :* " + methode,
-      "🧾 *Réf. Transaction :* " + refTx,
+      "🔖 *Réf. Transaction :* " + refTx,
       "🔗 *Affilié :* " + affilie,
       "----------------------------",
-      "✅ Merci de valider ma commande (je joins la capture SMS si besoin)."
+      "✅ Merci de valider ma commande."
     ].join("\n");
+
+    document.getElementById('btnInvoiceLink').href = 'invoice.html?id=' + encodeURIComponent(orderId);
+    document.getElementById('btnSmsCopy').href = 'sms:' + encodeURIComponent(tel) + '?body=' + encodeURIComponent(texte);
+    document.getElementById('btnMailCopy').href = 'mailto:' + encodeURIComponent(email || 'contact@gac.tg') + '?subject=' + encodeURIComponent('Confirmation commande GAC ' + orderId) + '&body=' + encodeURIComponent(texte);
+    document.getElementById('orderDoneBox').style.display = 'block';
 
     const whatsappUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texte)].join('/');
     btn.disabled = false;
@@ -147,6 +177,5 @@
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body>
 </html>
