@@ -1,14 +1,13 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inscription — GAC</title><link rel="stylesheet" href="styles.css"><style>
-  .narrow { max-width: 560px; }
-  label { display: block; font-weight: 600; color: #e2e8f0; margin-top: 4px; }
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inscription Affilié — GAC</title><link rel="stylesheet" href="styles.css"><style>
+  .narrow { max-width: 580px; }
+  label { display: block; font-weight: 600; color: #1e293b; margin-top: 6px; }
+  .avatar-preview {
+    width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #f59e0b; background: #f1f5f9; display: block; margin: 10px auto;
+  }
   .success-box {
-    display: none;
-    margin-top: 20px;
-    padding: 18px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid #10b981;
-    border-radius: 12px;
-    color: #ecfdf5;
+    display: none; margin-top: 20px; padding: 20px;
+    background: #ecfdf5; border: 1px solid #10b981; border-radius: 14px; color: #065f46;
   }
 </style></head>
 <body>
@@ -16,32 +15,47 @@
   <div class="brand">GAC <span>Inscription Partenaire</span></div>
   <nav>
     <a href="index.html">Accueil</a>
-    <a href="products.html">Produits</a>
+    <a href="products.html">Catalogue</a>
     <a href="affiliate.html">Déjà inscrit ?</a>
-    <a href="support.html">Support</a>
+    <a href="support.html">Centre d'aide</a>
   </nav>
 </header>
 
 <main class="container narrow">
   <div class="card">
-    <h1>🚀 Créer mon compte affilié</h1>
-    <p>Rejoignez le programme partenaire Global Affiliate Center et obtenez immédiatement votre lien unique.</p>
+    <h1 style="text-align:center;">🚀 Créer mon compte affilié</h1>
+    <p style="text-align:center;">Ajoutez votre photo, définissez votre code secret et recevez votre confirmation immédiate.</p>
 
     <form id="reg">
+      <div style="text-align:center;margin-bottom:14px;">
+        <img id="previewImg" class="avatar-preview" src="logo-gac.png" alt="Photo de profil">
+        <label style="cursor:pointer;color:#d97706;font-size:0.9rem;">📷 Choisir une photo de profil (facultatif)
+          <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+        </label>
+      </div>
+
       <label>Nom complet *<input name="name" placeholder="Ex: Koffi Mensah" required></label>
-      <label>Numéro WhatsApp *<input type="tel" name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
+      <label>Numéro de téléphone (WhatsApp / SMS) *<input type="tel" name="phone" placeholder="Ex: +228 90 00 00 00" required></label>
       <label>Pays *<input name="country" required value="Togo"></label>
       <label>Adresse e-mail *<input type="email" name="email" placeholder="exemple@gmail.com" required></label>
-      <label>Mot de passe *<input type="password" name="password" placeholder="6 caractères minimum" required minlength="6"></label>
-      <button class="btn" id="btnSubmitReg" type="submit" style="width:100%;font-size:1.05rem;">✨ Créer mon compte affilié</button>
+      <label>Code secret de votre espace affilié (4 à 8 chiffres/lettres) *<input type="password" name="pin" placeholder="Ex: 1234" minlength="4" required></label>
+
+      <label>Recevoir ma confirmation par :
+        <select name="confirmChannel">
+          <option value="whatsapp">📲 WhatsApp / Téléphone</option>
+          <option value="email">📧 Adresse E-mail</option>
+        </select>
+      </label>
+
+      <button class="btn" id="btnSubmitReg" type="submit" style="width:100%;font-size:1.05rem;">✨ Créer mon compte & recevoir ma confirmation</button>
     </form>
 
     <div id="msgBox" class="success-box">
-      <h3 style="color:#34d399;margin-bottom:8px;">✅ Compte créé et enregistré !</h3>
-      <p id="msg" style="color:#f8fafc;margin-bottom:14px;"></p>
+      <h3 style="color:#059669;margin-bottom:8px;">✅ Compte partenaire activé !</h3>
+      <p id="msg" style="color:#064e3b;margin-bottom:14px;"></p>
       <div class="actions">
-        <a class="btn" href="affiliate.html">📊 Ouvrir mon espace affilié</a>
-        <a class="btn secondary" id="btnNotifyWa" target="_blank">📲 Activer via WhatsApp</a>
+        <a class="btn" href="affiliate.html">🔐 Ouvrir mon espace affilié</a>
+        <a class="btn secondary" id="btnConfirmChannel" target="_blank">📩 Voir ma confirmation</a>
       </div>
     </div>
   </div>
@@ -50,62 +64,110 @@
 <script src="app.js"></script>
 <script type="module" src="supabase-db.js"></script>
 <script>
-document.getElementById('reg').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = document.getElementById('btnSubmitReg');
-  btn.disabled = true;
-  btn.textContent = 'Enregistrement en cours...';
+  let avatarBase64 = '';
 
-  const f = new FormData(e.target);
-  const codeGenere = (typeof uniqueCode === 'function') ? uniqueCode() : ('GAC-' + Math.floor(1000 + Math.random() * 9000));
-  const idGenere = (typeof uid === 'function') ? uid('AFF') : ('AFF-' + Date.now());
+  // Compression automatique de la photo de profil (180x180 px) pour un chargement rapide
+  document.getElementById('avatarInput').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 180, 180);
+        avatarBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('previewImg').src = avatarBase64;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 
-  const a = {
-    id: idGenere,
-    name: f.get('name').trim(),
-    phone: f.get('phone').trim(),
-    country: f.get('country').trim(),
-    email: f.get('email').trim(),
-    password: f.get('password'),
-    code: codeGenere,
-    status: 'active',
-    clicks: 0,
-    sales: 0,
-    commission: 0,
-    balance: 0,
-    createdAt: new Date().toISOString()
-  };
-
-  if (typeof getAffiliates === 'function' && typeof saveAffiliates === 'function') {
-    const list = getAffiliates();
-    list.push(a);
-    saveAffiliates(list);
+  async function hashAffPin(pin) {
+    const data = new TextEncoder().encode('GAC_AFF_' + pin.trim());
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // Enregistrement distant dans Supabase
-  if (typeof window.dbSaveAffiliate === 'function') {
-    await window.dbSaveAffiliate(a);
-  }
+  document.getElementById('reg').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitReg');
+    btn.disabled = true;
+    btn.textContent = 'Création du compte en cours...';
 
-  localStorage.setItem('gac_current_affiliate', a.id);
-  localStorage.setItem('gac_affiliate_code', a.code);
+    const f = new FormData(e.target);
+    const codeGenere = (typeof uniqueCode === 'function') ? uniqueCode() : ('GAC-' + Math.floor(1000 + Math.random() * 9000));
+    const idGenere = (typeof uid === 'function') ? uid('AFF') : ('AFF-' + Date.now());
+    const pinBrut = f.get('pin').trim();
+    const pinHashed = await hashAffPin(pinBrut);
+    const canal = f.get('confirmChannel');
 
-  document.getElementById('msg').innerHTML = 'Bienvenue <strong>' + a.name + '</strong> ! Votre code affilié personnel est : <strong style="color:#fbbf24;font-size:1.15rem;">' + a.code + '</strong>.';
+    const a = {
+      id: idGenere,
+      name: f.get('name').trim(),
+      phone: f.get('phone').trim(),
+      country: f.get('country').trim(),
+      email: f.get('email').trim(),
+      code: codeGenere,
+      avatar: avatarBase64,
+      pin_hash: pinHashed,
+      status: 'active',
+      clicks: 0, sales: 0, commission: 0, balance: 0,
+      createdAt: new Date().toISOString()
+    };
 
-  const waText = encodeURIComponent(
-    "👋 *NOUVEL AFFILIÉ INSCRIT — GAC*\n" +
-    "Nom : " + a.name + "\n" +
-    "Téléphone : " + a.phone + "\n" +
-    "Pays : " + a.country + "\n" +
-    "Code Affilié : " + a.code
-  );
-  document.getElementById('btnNotifyWa').href = ['https:', '', 'wa.me', '22890024514?text=' + waText].join('/');
+    if (typeof getAffiliates === 'function' && typeof saveAffiliates === 'function') {
+      const list = getAffiliates();
+      list.push(a);
+      saveAffiliates(list);
+    }
 
-  document.getElementById('msgBox').style.display = 'block';
-  btn.disabled = false;
-  btn.textContent = '✨ Créer mon compte affilié';
-  e.target.reset();
-});
+    if (typeof window.dbSaveAffiliate === 'function') {
+      await window.dbSaveAffiliate(a);
+    }
+
+    localStorage.setItem('gac_current_affiliate', a.id);
+    localStorage.setItem('gac_affiliate_code', a.code);
+    sessionStorage.setItem('gac_aff_unlocked_' + a.code, '1');
+
+    const lienPartenaire = ['https:', '', 'israelseth-center.github.io', 'global-affiliate-center', 'products.html?ref=' + encodeURIComponent(a.code)].join('/');
+    const texteConfirmation =
+      "✅ CONFIRMATION D'INSCRIPTION — GAC\n" +
+      "Bienvenue " + a.name + " !\n" +
+      "• Votre Code Affilié : " + a.code + "\n" +
+      "• Votre Code Secret d'accès : " + pinBrut + "\n" +
+      "• Votre Lien Partenaire : " + lienPartenaire;
+
+    const btnConfirm = document.getElementById('btnConfirmChannel');
+    if (canal === 'email') {
+      const mailUrl = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('Confirmation inscription GAC — Code ' + a.code) + '&body=' + encodeURIComponent(texteConfirmation);
+      btnConfirm.href = mailUrl;
+      btnConfirm.textContent = '📧 Ouvrir ma confirmation E-mail';
+      window.location.href = mailUrl;
+    } else {
+      const waUrl = ['https:', '', 'wa.me', '22890024514?text=' + encodeURIComponent(texteConfirmation)].join('/');
+      btnConfirm.href = waUrl;
+      btnConfirm.textContent = '📲 Recevoir sur WhatsApp';
+      window.open(waUrl, '_blank');
+    }
+
+    document.getElementById('msg').innerHTML =
+      'Bienvenue <strong>' + a.name + '</strong> ! Notez bien vos identifiants :<br>' +
+      '• Code Affilié : <strong style="color:#d97706;">' + a.code + '</strong><br>' +
+      '• Code Secret d’accès : <strong>' + pinBrut + '</strong>';
+
+    document.getElementById('msgBox').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = '✨ Créer mon compte & recevoir ma confirmation';
+    e.target.reset();
+  });
 </script>
 
 <footer class="gac-footer">
@@ -114,5 +176,4 @@ document.getElementById('reg').addEventListener('submit', async e => {
   <div>Fondateur : HOUNKPATI ISRAËL SETH</div>
   <div>© 2026 GAC — HOUNKPATI ISRAËL SETH</div>
 </footer>
-
 </body></html>
